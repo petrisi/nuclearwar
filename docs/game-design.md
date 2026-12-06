@@ -3,12 +3,14 @@
 Target: PC homage (Windows + Linux) to **Nuclear War** (New World Computing, Amiga 1990;
 DOS version 1989), itself a loose adaptation of Douglas Malewicki's Flying Buffalo card game.
 
-Primary source: full Amiga manual, recovered via Wayback Machine from
-https://www.lemonamiga.com/doc/nuclear-war/1157 → saved verbatim in
-`docs/research/lemonamiga-manual.txt` (the live site is behind a Cloudflare challenge).
+Primary source: the Amiga manual at
+<https://www.lemonamiga.com/doc/nuclear-war/1157> (live site behind a Cloudflare
+challenge; recovered via Wayback Machine). Verbatim third-party copies are
+**not** kept in this repo — see [`research/sources.md`](research/sources.md)
+for public links and what we took from each (rules and flow only).
 
-Cross-checks (in `docs/research/`): DOS manual PDF (retrogames.cz, same "Nuke Magazine"
-text), Wikipedia article, Amiga Reviews review. Findings:
+Cross-checks (public links in [`research/sources.md`](research/sources.md)):
+DOS manual scan, Wikipedia article, Amiga Reviews review. Findings:
 - **The MS-DOS version allowed more than one human player** — hotseat has precedent.
 - Endgame presentation: AI winner jumps in the wasteland crowing "I won! I won!";
   human winner → high-score board only; everybody dead → Earth shatters/explodes,
