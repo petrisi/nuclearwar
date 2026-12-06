@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Procedural pixel-art sprite factory for the Nuclear War remake.
+"""Procedural pixel-art sprite factory for Nuclear War (homage to the Amiga original).
 Style inspiration: original Amiga release (metallic console, green weapon panels,
 yellow faces, desert viewer). All art here is our own redrawn work.
 Draws at 1x (320x200 era sizes), saves at 2x nearest-neighbour into assets/sprites/.

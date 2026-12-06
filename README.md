@@ -1,7 +1,8 @@
-# Nuclear War — remake (working title)
+# Nuclear War
 
-Satirical turn-based strategy remake of New World Computing's *Nuclear War*
+Satirical turn-based strategy homage to New World Computing's *Nuclear War*
 (Amiga 1990 / DOS 1989), for **Windows + Linux**, built with **Godot 4.7.2** (GDScript).
+All art and sound in this repo are our own; the title honors the original.
 
 - Design brief: [`docs/game-design.md`](docs/game-design.md)
 - Engine rationale & architecture: [`docs/engine-proposal.md`](docs/engine-proposal.md)
@@ -9,7 +10,7 @@ Satirical turn-based strategy remake of New World Computing's *Nuclear War*
 
 ## Status
 
-Complete playable remake in the original's console art style: leader select →
+Complete playable homage in the original's console art style: leader select →
 hotseat diplomacy terminal → global monitor → game over, with synthesized
 SFX/title march, 10 pixelated leader caricatures and procedural pixel sprites.
 Core rules, flow and the five personality AIs (+ leader quirks) are implemented

@@ -1,4 +1,4 @@
-# Engine Proposal — Nuclear War remake
+# Engine Proposal — Nuclear War
 
 ## Recommendation: **Godot 4.7.2-stable** (GDScript, 2D renderer) — ACCEPTED 2026-12-06
 

@@ -1,6 +1,6 @@
-# Nuclear War — Remake Design Brief
+# Nuclear War — Design Brief
 
-Target: PC remake (Windows + Linux) of **Nuclear War** (New World Computing, Amiga 1990;
+Target: PC homage (Windows + Linux) to **Nuclear War** (New World Computing, Amiga 1990;
 DOS version 1989), itself a loose adaptation of Douglas Malewicki's Flying Buffalo card game.
 
 Primary source: full Amiga manual, recovered via Wayback Machine from
@@ -178,7 +178,7 @@ attacks can cross in flight, a city targeted by two nations is wasted for the se
 - If the human dies early, the game fast-forwards AI-only to a conclusion.
 - Score = surviving cities + final population; persistent high-score table.
 
-## 9. Remake scope proposal
+## 9. Scope proposal
 
 **MVP (faithful core):**
 - 5 nations total, any mix of human/AI: single-player (1 human + 4 AI) **and hotseat
