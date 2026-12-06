@@ -49,6 +49,19 @@ Tests override knobs via `make_game(..., tune={...})` to force outcomes.
 `NWState.new_game` takes `human_flags` per nation — 1–5 humans, any mix, no AI required
 in core. AI personalities (step 2b) will produce the same action dicts.
 
+## Flow & UI (step 3)
+
+`core/game_flow.gd` (`NWFlow`) drives phases: `setup → [pass → planning]* → resolution → game_over`.
+Living humans plan in nation-index order; the pass-the-device screen appears only with
+2+ humans. `core/ai_random.gd` is a **placeholder** random AI (replaced in step 2b).
+
+Scenes (grey-box, UI built in code): `leader_select` (10 leaders, 2–5 slots, HUMAN/AI
+toggles) → `diplomacy` (monitors + face cycling + affinity, city viewer with targeting,
+stockpile lights, floating item picker, one-action planning, NUCLEAR WAR commit) →
+`monitor` (event ticker playback, click to fast-forward) → `game_over` (scores, restart).
+`scenes/main/main.gd` is the router owning the flow; scenes communicate via signals.
+Visual smoke: `tests/screenshot.gd` under xvfb saves PNGs of all screens to /tmp/shots.
+
 ## Test coverage (1157 checks)
 
 defs, new game, build formula + stockpile penalty, 2-turn strike flow, defense timing

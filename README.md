@@ -21,6 +21,15 @@ godot --path .              # run the game
 godot --headless --path . --quit-after 5   # smoke test, no GPU needed
 ```
 
+## Tests
+
+```sh
+godot --headless --path . -s tests/test_core.gd    # core rules (1157 checks)
+godot --headless --path . -s tests/test_flow.gd    # hotseat flow / phases
+# visual smoke (needs xvfb + mesa): saves PNGs of every screen to /tmp/shots
+xvfb-run -a godot --path . --rendering-driver opengl3 -s tests/screenshot.gd
+```
+
 ## Layout
 
 ```
