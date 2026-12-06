@@ -1,0 +1,14 @@
+{
+  "_note": "Effects: destroy_city (permanent crater), damage_city, add_pop, double_city, move_pop (to random other nation), remove_city (Space Cadets: city leaves for orbit; mechanically a crater). 'victim' is used for propaganda backfires: self = the propagandist, target = the campaign's target nation, random_other = any other living nation.",
+  "disasters": [
+    {"id": "earthquake",      "name": "Earthquake",          "effect": "destroy_city", "min_m": 0, "max_m": 0,  "world": true,  "backfire_victim": "self"},
+    {"id": "meltdown",        "name": "Nuclear Meltdown",    "effect": "destroy_city", "min_m": 0, "max_m": 0,  "world": true,  "backfire_victim": "self"},
+    {"id": "pop_explosion",   "name": "Population Explosion","effect": "add_pop",      "min_m": 5, "max_m": 15, "world": true,  "backfire_victim": "target"},
+    {"id": "mass_defection",  "name": "Mass Defections",     "effect": "move_pop",     "min_m": 1, "max_m": 5,  "world": true,  "backfire_victim": "self"},
+    {"id": "forcible_ejection","name": "Forcible Ejections", "effect": "move_pop",     "min_m": 1, "max_m": 5,  "world": false, "backfire_victim": "self"},
+    {"id": "cattletech",      "name": "Cattletech",          "effect": "damage_city",  "min_m": 5, "max_m": 15, "world": false, "backfire_victim": "random_other"},
+    {"id": "flying_saucers",  "name": "Flying Saucers",      "effect": "double_city",  "min_m": 0, "max_m": 0,  "world": true,  "backfire_victim": "target"},
+    {"id": "weight_16ton",    "name": "16-Ton Weight",       "effect": "destroy_city", "min_m": 0, "max_m": 0,  "world": true,  "backfire_victim": "self"},
+    {"id": "space_cadets",    "name": "Space Cadets",        "effect": "remove_city",  "min_m": 0, "max_m": 0,  "world": true,  "backfire_victim": "self"}
+  ]
+}

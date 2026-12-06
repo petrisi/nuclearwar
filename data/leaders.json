@@ -1,0 +1,12 @@
+[
+  {"id": "raygun",      "screen_name": "Ronnie Raygun",  "manual_name": "Ronnie Raygun",          "parody_of": "Ronald Reagan",     "personality": "warmonger", "quirks": ["attitude_reset", "nap_cranky"]},
+  {"id": "satcher",     "screen_name": "F. M. Satcher",  "manual_name": "Prime Minister Satcher", "parody_of": "Margaret Thatcher", "personality": "warmonger", "quirks": ["violence_fits"]},
+  {"id": "castro",      "screen_name": "Infidel Castro", "manual_name": "Infidel Kastro",         "parody_of": "Fidel Castro",      "personality": "standard",  "quirks": ["courts_strong"]},
+  {"id": "khadaffy",    "screen_name": "Col. Khadaffy",  "manual_name": "Col. Malomar Kadaffy",   "parody_of": "Muammar Gaddafi",   "personality": "chaotic",   "quirks": ["oversized_warhead", "random_aid"]},
+  {"id": "kookamamie",  "screen_name": "Kookamamie",     "manual_name": "Ayatollah Kookamamie",   "parody_of": "Ruhollah Khomeini", "personality": "chaotic",   "quirks": []},
+  {"id": "mao",         "screen_name": "Mao the Pun",    "manual_name": "Mao the Pun",            "parody_of": "Mao Zedong",        "personality": "standard",  "quirks": ["population_boom"]},
+  {"id": "farmer",      "screen_name": "Jimi Farmer",    "manual_name": "Jimi Farmer",            "parody_of": "Jimmy Carter",      "personality": "pacifist",  "quirks": ["family_crisis"]},
+  {"id": "tricky_dick", "screen_name": "Tricky Dick",    "manual_name": "Tricky Dick",            "parody_of": "Richard Nixon",     "personality": "liar",      "quirks": ["charming"]},
+  {"id": "gorbecheef",  "screen_name": "Gorbecheef",     "manual_name": "Mikhail Gorabachef",     "parody_of": "Mikhail Gorbachev", "personality": "liar",      "quirks": ["false_friend"]},
+  {"id": "ghanji",      "screen_name": "Ghanji",         "manual_name": "Ghanji",                 "parody_of": "Mahatma Gandhi",    "personality": "pacifist",  "quirks": ["no_first_nuke", "propaganda_boost"]}
+]

@@ -1,0 +1,22 @@
+{
+  "warheads": [
+    {"id": "w10",  "name": "10 Megaton",  "nickname": "Boom-Boom",     "yield_mt": 10,  "base_kill_m": 2,  "tier": 1},
+    {"id": "w20",  "name": "20 Megaton",  "nickname": "Raging Death",  "yield_mt": 20,  "base_kill_m": 5,  "tier": 2},
+    {"id": "w50",  "name": "50 Megaton",  "nickname": "The Cleanser",  "yield_mt": 50,  "base_kill_m": 10, "tier": 3},
+    {"id": "w100", "name": "100 Megaton", "nickname": "Buster",        "yield_mt": 100, "base_kill_m": 25, "tier": 4}
+  ],
+  "missiles": [
+    {"id": "carnage",      "name": "Carnage",      "max_payload_mt": 10,  "tier": 1},
+    {"id": "gravedigger",  "name": "Gravedigger",  "max_payload_mt": 20,  "tier": 2},
+    {"id": "deathbringer", "name": "Deathbringer", "max_payload_mt": 50,  "tier": 3},
+    {"id": "pacifier",     "name": "Pacifier",     "max_payload_mt": 100, "tier": 4}
+  ],
+  "bombers": [
+    {"id": "np1", "name": "NP-1", "nickname": "Nuclear Postman", "max_payload_mt": 50,  "tier": 3},
+    {"id": "gr2", "name": "GR-2", "nickname": "The Grim Reaper", "max_payload_mt": 100, "tier": 4}
+  ],
+  "defenses": [
+    {"id": "laser_net",   "name": "Laser Net Defense System", "stops": ["missile"],            "tier": 3},
+    {"id": "peacekeeper", "name": "Peacekeeper MegaCannon",   "stops": ["missile", "bomber"],  "tier": 4}
+  ]
+}

@@ -7,6 +7,17 @@ Primary source: full Amiga manual, recovered via Wayback Machine from
 https://www.lemonamiga.com/doc/nuclear-war/1157 → saved verbatim in
 `docs/research/lemonamiga-manual.txt` (the live site is behind a Cloudflare challenge).
 
+Cross-checks (in `docs/research/`): DOS manual PDF (retrogames.cz, same "Nuke Magazine"
+text), Wikipedia article, Amiga Reviews review. Findings:
+- **The MS-DOS version allowed more than one human player** — hotseat has precedent.
+- Endgame presentation: AI winner jumps in the wasteland crowing "I won! I won!";
+  human winner → high-score board only; everybody dead → Earth shatters/explodes,
+  no high-score entries. Keep all three.
+- Confirmed 5 cities ("five major conurbations") per nation.
+- Exact formulas (damage spread, build odds, backfire table, affinity deltas) are NOT
+  documented anywhere → implemented as flagged assumptions in `data/tuning.json`,
+  to be tuned against the original (see §10).
+
 > Note: the computer game is NOT the card game. There is no hand of cards — you *build*
 > weapons, and the computer version is single-player vs. 4 AI leaders (5 nations total).
 
@@ -30,7 +41,7 @@ Tone: black comedy, Monty-Python-esque. Everything is a joke until everyone is d
 | Jimi Farmer | Jimi Farmer | Jimmy Carter | Pacifist | Prefers propaganda; "family crises" (brother Bili) randomly cancel his whole turn |
 | Tricky Dick | Tricky Dick | Richard Nixon | Liar | Everyone likes him even when he attacks ("I've been Dicked again") |
 | Gorbecheef | Mikhail Gorabachef | Mikhail Gorbachev | Liar | Acts friendly, then surprise all-out strike; soda-spill meltdown backstory |
-| Ghanji | Ghanji | Indira Gandhi? / reggae-star pacifist mashup | Pacifist | Never initiates nukes; propaganda at boosted effectiveness; gullible |
+| Ghanji | Ghanji | Mahatma Gandhi (reggae-star backstory is the manual's joke) | Pacifist | Never initiates nukes; propaganda at boosted effectiveness; gullible |
 
 Personality types (AI archetypes): **Standard, Pacifist, Liar, Chaotic, Warmonger** — two
 leaders each. Pacifists are easily angered by nukes but susceptible to lies; Warmongers

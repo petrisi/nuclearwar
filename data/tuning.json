@@ -1,0 +1,58 @@
+{
+  "_note": "Every value here is a game-balance knob. Values marked ASSUMPTION are NOT documented in the original manual; they are our reconstruction, to be tuned by playing the original (WinUAE/DOSBox). Manual-confirmed values are marked MANUAL.",
+
+  "start_cities": 5,
+  "start_pop_per_city_m": 5,
+  "_start_pop": "ASSUMPTION: 5 cities x 5M = 25M total, matching the Flying Buffalo card game's 25M start. 5 cities is MANUAL-confirmed.",
+
+  "damage_min_mult": 1.0,
+  "damage_max_mult": 2.0,
+  "_damage": "ASSUMPTION: kill = base_kill_m * U(1.0, 2.0), rounded, capped at city population. MANUAL: base kills 2/5/10/25M for 10/20/50/100Mt.",
+
+  "build_base_chance": 0.9,
+  "build_tier_factor": [1.0, 1.2, 1.5, 2.0],
+  "build_min_chance": 0.05,
+  "build_max_chance": 0.99,
+  "_build": "ASSUMPTION: chance = base * (living_cities / 5) / tier_factor[tier-1], clamped. MANUAL: production scales with city count (5=peak, 1=min) and bigger items are harder.",
+
+  "propaganda_success_chance": 0.60,
+  "propaganda_backfire_chance": 0.25,
+  "propaganda_min_m": 1,
+  "propaganda_max_m": 10,
+  "ghanji_propaganda_mult": 1.5,
+  "_propaganda": "MANUAL: 1-10M migrate, highest misfire chance of any action, Ghanji boosted. ASSUMPTION: the exact odds and the 1.5x boost.",
+
+  "world_disaster_chance_per_turn": 0.06,
+  "_world_disaster": "ASSUMPTION: one random world disaster roll per turn across all nations.",
+
+  "dome_city_threshold_m": 60,
+  "_dome": "ASSUMPTION: threshold for the manual's hidden 'Domed City' challenge. MANUAL: exists, value unknown.",
+
+  "stockpile_chain_threshold_mt": 100,
+  "chain_splash_kill_m": 10,
+  "_chain": "ASSUMPTION: a 100Mt 'Buster' hitting a nation whose stockpiled warheads total >= threshold Mt triggers a chain reaction splashing chain_splash_kill_m onto one random city of EVERY nation (including the attacker). MANUAL: 'catastrophic for everyone', mechanics unknown.",
+
+  "aff_attack_delta": -25,
+  "aff_propaganda_delta": -10,
+  "aff_stockpile_delta": -5,
+  "aff_empty_launch_delta": -5,
+  "aff_waste_time_delta": -2,
+  "aff_charming_halves_penalty": true,
+  "_affinity": "MANUAL: attacking a friend mirrors the affinity (love 90 -> hate 10, i.e. new = 100 - old); stockpiling and consecutive empty launches annoy everyone; Tricky Dick is liked anyway. ASSUMPTION: the numeric deltas and the halving.",
+
+  "face_reactions": {
+    "standard":  [-2, -1, 0, 1, 2],
+    "pacifist":  [-4, -2, 0, 2, 3],
+    "liar":      [0, 0, 0, 0, 0],
+    "chaotic":   "random:-3..3",
+    "warmonger": [2, 1, 0, -1, -2]
+  },
+  "_faces": "ASSUMPTION: per-turn affinity drift of leader i toward j from j's displayed face (index 0=Hostile .. 4=Benevolent), keyed by i's personality. MANUAL: same face affects personalities differently (Hostile impresses Warmongers, enrages Pacifists); Liars' faces are unreliable; Chaotics are random.",
+
+  "farmer_crisis_chance": 0.15,
+  "raygun_reset_chance": 0.05,
+  "mao_boom_chance": 0.08,
+  "khadaffy_oversize_chance": 0.15,
+  "khadaffy_falloff_chance": 0.30,
+  "_quirks": "ASSUMPTION: all quirk probabilities. MANUAL: the quirks themselves exist (Farmer's family crises cancel his turn; Raygun resets attitudes; Mao pop booms; Khadaffy bolts 100Mt onto any missile, sometimes falls off)."
+}
