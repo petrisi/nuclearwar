@@ -27,6 +27,7 @@ var monitors: Dictionary = {}
 var stock_rows: Dictionary = {}
 var readied_label: Label
 var status_label: Label
+var quotes_cache: Dictionary = {}
 var commit_btn: Button
 var picker_panel: PanelContainer
 var picker_hint: Label
@@ -55,7 +56,7 @@ func _name(i: int) -> String:
 func _tex_of(n: String) -> Texture2D:
 	if not _tex.has(n):
 		var path := "res://assets/sprites/%s.png" % n
-		_tex[n] = load(path) if FileAccess.file_exists(path) else null
+		_tex[n] = load(path) if ResourceLoader.exists(path) else null
 	return _tex[n]
 
 
@@ -121,11 +122,14 @@ func _build() -> void:
 	_panel(Vector2.ZERO, Vector2(640, 400), GRAY3, GRAY5)
 
 	# --- embossed logo = commit (original: click the logo to end your turn) ---
-	commit_btn = _button(self, Vector2(220, 6), Vector2(200, 52), "NUCLEAR\nWAR", 15)
+	commit_btn = _button(self, Vector2(188, 6), Vector2(264, 44), "", 15)
 	commit_btn.add_theme_stylebox_override("normal", _style(Color(0.55, 0.58, 0.55), GRAY6, 3))
-	commit_btn.add_theme_color_override("font_color", Color(0.8, 0.8, 0.8))
-	commit_btn.add_theme_color_override("font_outline_color", BLACK)
-	commit_btn.add_theme_constant_override("outline_size", 3)
+	var logo := TextureRect.new()
+	logo.position = Vector2(0, 6)
+	logo.size = Vector2(264, 32)
+	logo.texture = _tex_of("logo")
+	logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	commit_btn.add_child(logo)
 	commit_btn.tooltip_text = "End your turn and resolve (click the logo, like the original)"
 	commit_btn.pressed.connect(_on_commit)
 
@@ -494,4 +498,16 @@ func refresh() -> void:
 	else:
 		planned_label.text = "PLANNED: %s" % JSON.stringify(planned)
 	if planned.is_empty() and mode == "idle":
-		_status("Choose ONE action, set your attitudes, then click the NUCLEAR WAR logo.")
+		if viewing != me:
+			var lines: Array = _quotes().get(s.nations[viewing]["leader_id"], ["..."])
+			_status("%s: \"%s\"" % [_name(viewing), lines[(s.turn + viewing) % lines.size()]])
+		else:
+			_status("Choose ONE action, set your attitudes, then click the NUCLEAR WAR logo.")
+
+
+func _quotes() -> Dictionary:
+	if quotes_cache.is_empty():
+		var f := FileAccess.open("res://data/catchphrases.json", FileAccess.READ)
+		if f:
+			quotes_cache = JSON.parse_string(f.get_as_text())
+	return quotes_cache

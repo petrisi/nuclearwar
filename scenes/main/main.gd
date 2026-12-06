@@ -10,6 +10,10 @@ const GameOver := preload("res://scenes/game_over/game_over.tscn")
 var flow := NWFlow.new()
 var holder: Control
 var current_scene: Control
+var autoplay := false
+var shot_dir := ""
+var shot_idx := 0
+var pending_shot := false
 
 
 func _ready() -> void:
@@ -20,7 +24,26 @@ func _ready() -> void:
 	holder = Control.new()
 	holder.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(holder)
-	show_leader_select()
+	for a in OS.get_cmdline_user_args():
+		if a == "autoplay":
+			autoplay = true
+		elif a.begins_with("shotdir="):
+			shot_dir = a.substr(8)
+	if autoplay:
+		# Demo / exported-build selftest: two hotseat humans on autopilot + three AIs.
+		_on_game_requested(["raygun", "satcher", "castro", "khadaffy", "ghanji"],
+			[true, true, false, false, false], 42)
+	else:
+		show_leader_select()
+
+
+func _process(_dt: float) -> void:
+	if pending_shot:
+		pending_shot = false
+		var img := get_viewport().get_texture().get_image()
+		if img != null and not img.is_empty():
+			img.save_png("%s/phase_%02d.png" % [shot_dir, shot_idx])
+			shot_idx += 1
 
 
 func _swap(node: Control) -> void:
@@ -28,6 +51,8 @@ func _swap(node: Control) -> void:
 		c.queue_free()
 	holder.add_child(node)
 	current_scene = node
+	if shot_dir != "":
+		pending_shot = true
 
 
 func show_leader_select() -> void:
@@ -46,24 +71,55 @@ func _on_game_requested(leader_ids: Array, human_flags: Array, seed_v: int) -> v
 
 
 func _next_phase() -> void:
+	if autoplay:
+		print("PHASE %s turn=%d" % [flow.phase, flow.state.turn])
 	match flow.phase:
 		"pass":
 			_show_pass()
+			if autoplay:
+				get_tree().create_timer(0.15).timeout.connect(_auto_pass)
 		"planning":
 			var d := Diplomacy.instantiate()
 			d.setup(flow, flow.current)
 			d.committed.connect(_on_committed)
 			_swap(d)
+			if autoplay:
+				get_tree().create_timer(0.25).timeout.connect(_auto_plan)
 		"resolution":
 			var m := Monitor.instantiate()
 			m.setup(flow)
+			if autoplay:
+				m.speed = 0.02
+				m.auto_continue = true
 			m.playback_done.connect(_on_playback_done)
 			_swap(m)
 		"game_over":
 			var g := GameOver.instantiate()
 			g.setup(flow)
-			g.restart_requested.connect(show_leader_select)
+			if autoplay:
+				print("AUTOPLAY DONE turn=%d winner=%d" % [flow.state.turn, flow.state.winner])
+				get_tree().create_timer(0.5).timeout.connect(_autoplay_quit)
+			else:
+				g.restart_requested.connect(show_leader_select)
 			_swap(g)
+
+
+func _autoplay_quit() -> void:
+	NWAudio.stop_all()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	get_tree().quit()
+
+
+func _auto_pass() -> void:
+	if flow.phase == "pass":
+		_on_pass_ready()
+
+
+func _auto_plan() -> void:
+	if flow.phase == "planning":
+		var a = NWAI.choose(flow.state, flow.current)
+		_on_committed(a if a != null else {"type": "pass"})
 
 
 func _show_pass() -> void:
@@ -72,10 +128,11 @@ func _show_pass() -> void:
 	var panel := Control.new()
 	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	NWUi.panel(panel, Vector2.ZERO, Vector2(640, 400), NWUi.GRAY3, NWUi.GRAY5)
-	var logo := NWUi.label(panel, Vector2(170, 16), Vector2(300, 30), "NUCLEAR WAR", NWUi.GRAY6, 20)
-	logo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	logo.add_theme_color_override("font_outline_color", NWUi.BLACK)
-	logo.add_theme_constant_override("outline_size", 3)
+	var logo := TextureRect.new()
+	logo.position = Vector2(188, 14)
+	logo.size = Vector2(264, 32)
+	logo.texture = NWUi.tex("logo")
+	panel.add_child(logo)
 	NWUi.portrait(panel, Vector2(240, 60), Vector2(160, 128), n["leader_id"])
 	var l1 := NWUi.label(panel, Vector2(60, 200), Vector2(520, 16), "PASS THE DEVICE TO", NWUi.CREAM, 12)
 	l1.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

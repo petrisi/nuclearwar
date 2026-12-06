@@ -21,7 +21,7 @@ static var _texcache := {}
 static func tex(n: String) -> Texture2D:
 	if not _texcache.has(n):
 		var path := "res://assets/sprites/%s.png" % n
-		_texcache[n] = load(path) if FileAccess.file_exists(path) else null
+		_texcache[n] = load(path) if ResourceLoader.exists(path) else null
 	return _texcache[n]
 
 

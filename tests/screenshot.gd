@@ -26,6 +26,13 @@ func _run() -> void:
 	await process_frame
 	_shot("03_diplomacy")
 
+	var d0 = main.current_scene
+	d0._on_view(1)  # idle enemy view shows a catchphrase in the cream box
+	await process_frame
+	_shot("03b_enemy_quote")
+	d0._on_view(0)
+	await process_frame
+
 	var d = main.current_scene
 	d._on_action("propaganda")
 	d._on_view(1)  # view Castro

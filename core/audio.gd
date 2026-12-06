@@ -14,6 +14,8 @@ var _music: AudioStreamPlayer
 
 
 func _ready() -> void:
+	if DisplayServer.get_name() == "headless":
+		return  # no audio device: skip streams/players entirely (selftest runs)
 	for n in SFX:
 		var st := load("res://assets/sfx/%s.wav" % n) as AudioStream
 		if st:
@@ -31,6 +33,21 @@ func _ready() -> void:
 		m.loop_end = int(m.get_length() * m.mix_rate)
 		_music.stream = m
 		_music.volume_db = -8.0
+	get_tree().root.tree_exiting.connect(_shutdown)
+
+
+func _shutdown() -> void:
+	stop_all()
+
+
+func stop_all() -> void:
+	for p in _pool:
+		p.stop()
+		p.stream = null
+	if _music != null:
+		_music.stop()
+		_music.stream = null
+	_streams.clear()
 
 
 func play(n: String, vol_db: float = 0.0, pitch: float = 1.0) -> void:
@@ -50,6 +67,8 @@ func play(n: String, vol_db: float = 0.0, pitch: float = 1.0) -> void:
 
 
 func music(on: bool) -> void:
+	if _music == null:
+		return
 	if on and not _music.playing:
 		_music.play()
 	elif not on:

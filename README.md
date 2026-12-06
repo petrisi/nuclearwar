@@ -9,10 +9,16 @@ Satirical turn-based strategy remake of New World Computing's *Nuclear War*
 
 ## Status
 
-Playable grey-box remake: leader select → hotseat diplomacy → global monitor → game over.
-Core rules, flow and the five personality AIs (+ leader quirks) are implemented and
-test-covered; balance tuned via 300-game AI-vs-AI simulations. Next: art/sound pass,
-then export presets for Windows/Linux.
+Complete playable remake in the original's console art style: leader select →
+hotseat diplomacy terminal → global monitor → game over, with synthesized
+SFX/title march, 10 pixelated leader caricatures and procedural pixel sprites.
+Core rules, flow and the five personality AIs (+ leader quirks) are implemented
+and test-covered; balance tuned via 300-game AI-vs-AI simulations.
+**Windows + Linux export presets** exist and the shipped binaries are verified
+end-to-end via the built-in `++ autoplay` selftest. Next: final branding/polish.
+
+- Art & sound pipelines: [`docs/art-direction.md`](docs/art-direction.md)
+- Exporting & shipped-build verification: [`docs/exporting.md`](docs/exporting.md)
 
 ## Multiplayer
 
@@ -34,9 +40,11 @@ godot --headless --path . --quit-after 5   # smoke test, no GPU needed
 godot --headless --path . -s tests/test_core.gd    # core rules (1396 checks)
 godot --headless --path . -s tests/test_flow.gd    # hotseat flow / phases
 godot --headless --path . -s tests/test_ai.gd      # AI personalities / quirks
-godot --headless --path . -s tests/sim_balance.gd
-godot --headless --path . -s tests/test_assets.gd  # 300-game AI balance report
-# visual smoke (needs xvfb + mesa): saves PNGs of every screen to /tmp/shots
+godot --headless --path . -s tests/sim_balance.gd  # 300-game AI balance report
+godot --headless --path . -s tests/test_assets.gd
+# shipped-build selftest (full game in the exported binary):
+./build/linux/nuclearwar.x86_64 --headless ++ autoplay
+# visual smoke (needs xvfb + mesa): saves 12 PNGs of every screen to /tmp/shots
 xvfb-run -a godot --path . --rendering-driver opengl3 -s tests/screenshot.gd
 ```
 

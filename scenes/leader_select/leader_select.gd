@@ -16,10 +16,11 @@ var start_btn: Button
 func _ready() -> void:
 	defs = NWDefs.load_all()
 	NWUi.panel(self, Vector2.ZERO, Vector2(640, 400), NWUi.GRAY3, NWUi.GRAY5)
-	var title := NWUi.label(self, Vector2(170, 6), Vector2(300, 36), "NUCLEAR WAR", NWUi.GRAY6, 26)
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_color_override("font_outline_color", NWUi.BLACK)
-	title.add_theme_constant_override("outline_size", 4)
+	var title := TextureRect.new()
+	title.position = Vector2(188, 8)
+	title.size = Vector2(264, 32)
+	title.texture = NWUi.tex("logo")
+	add_child(title)
 	var sub := NWUi.label(self, Vector2(60, 48), Vector2(520, 14),
 		"Click 2-5 leaders to fill the world. Toggle HUMAN / AI per slot (hotseat).", NWUi.CREAM, 9)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

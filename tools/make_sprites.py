@@ -298,7 +298,57 @@ for f in range(4):
     explosion(f)
 for c in range(3):
     earth(c)
+
+# --- embossed metal logo, 5x7 pixel font at 2x cell (130x14 @1x) ---
+FONT = {
+    "N": ["10001", "11001", "10101", "10011", "10001", "10001", "10001"],
+    "U": ["10001", "10001", "10001", "10001", "10001", "10001", "01110"],
+    "C": ["01110", "10001", "10000", "10000", "10000", "10001", "01110"],
+    "L": ["10000", "10000", "10000", "10000", "10000", "10000", "11111"],
+    "E": ["11111", "10000", "10000", "11110", "10000", "10000", "11111"],
+    "A": ["01110", "10001", "10001", "11111", "10001", "10001", "10001"],
+    "R": ["11110", "10001", "10001", "11110", "10100", "10010", "10001"],
+    "W": ["10001", "10001", "10001", "10101", "10101", "11011", "10001"],
+    " ": ["00000"] * 7,
+}
+
+
+def logo():
+    text = "NUCLEAR WAR"
+    w = len(text) * 12 - 2 + 2
+    im, p = new(w, 16)
+    for i, ch in enumerate(text):
+        ox = 1 + i * 12
+        for ry, row in enumerate(FONT[ch]):
+            for rx, bit in enumerate(row):
+                if bit == "1":
+                    x, y = ox + rx * 2, 1 + ry * 2
+                    rect(p, x + 1, y + 1, x + 2, y + 2, "black")
+                    rect(p, x - 1, y - 1, x, y, "gray6")
+                    rect(p, x, y, x + 1, y + 1, "gray2")
+    save(im, "logo")
+
+
+def icon():
+    im, p = new(64, 64)
+    disc(p, 32, 32, 30, "blue0")
+    disc(p, 32, 32, 28, "blue1")
+    disc(p, 22, 22, 8, "green1")
+    disc(p, 42, 30, 6, "green1")
+    disc(p, 28, 44, 7, "green1")
+    disc(p, 16, 34, 3, "white")
+    disc(p, 44, 46, 3, "white")
+    for t in range(34):  # missile crossing the globe, nose up-right
+        x, y = 12 + t, 52 - t
+        rect(p, x, y, x + 2, y + 2, "steel")
+        px(p, x + 3, y - 1, "rust")
+    rect(p, 10, 52, 14, 56, "steel_d")
+    save(im, "icon")
+
+
 desert()
 dunes()
 sun()
+logo()
+icon()
 print("done")

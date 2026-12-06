@@ -8,6 +8,7 @@ var idx := 0
 var accum := 0.0
 var speed := 0.30
 var done := false
+var auto_continue := false
 var log_box: VBoxContainer
 var scroll: ScrollContainer
 var continue_btn: Button
@@ -79,6 +80,8 @@ func _finish() -> void:
 	continue_btn.visible = true
 	await get_tree().process_frame
 	scroll.scroll_vertical = int(scroll.get_v_scroll_bar().max_value)
+	if auto_continue:
+		playback_done.emit()
 
 
 func _nm(i: int) -> String:
