@@ -53,3 +53,10 @@ Inspiration ≠ copying: layout/palette ideas from screenshots are fine;
 pixels, portraits and audio here are original generated works. The
 "Nuclear War" name itself is Flying Buffalo/Rebellion card-game IP — final
 branding decision still open (see README open questions).
+## Weapon panel icon layout (user-test fix)
+`_weapon_panel()` reserves the bottom 12px of each green panel for its title,
+bottom-aligns icons on that line, and centers the row with equal gaps
+(clamped 2..10px) inside the 118px inner width. Icon sprites are sized at
+source so every row fits: missiles 1x 6x9..9x12, warheads 1x 8/9/10/12 sq,
+bombers 1x 24x10 / 28x12, defenses 1x 20x14 (all saved @2x). Warhead yield
+stripes are clamped to the sphere chord so they never poke outside the disc.

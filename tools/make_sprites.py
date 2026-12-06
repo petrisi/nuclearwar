@@ -225,35 +225,37 @@ def city(kind):
 
 # --- missiles (vertical, growing) ---
 def missile(idx, name, h, body, tip):
-    w = 8 + idx
+    w = 6 + idx
     im, p = new(w, h)
     cx = w // 2
     rect(p, cx - 1, 3, cx + 1, h - 4, body)          # body
     for i in range(3):                              # nose cone
         rect(p, cx - (i // 2), i, cx + (i // 2), i, tip)
-    rect(p, cx - 3, h - 4, cx - 2, h - 1, "gray2")   # fins
-    rect(p, cx + 2, h - 4, cx + 3, h - 1, "gray2")
+    rect(p, cx - 2, h - 4, cx - 1, h - 1, "gray2")   # fins
+    rect(p, cx + 1, h - 4, cx + 2, h - 1, "gray2")
     rect(p, cx - 1, h - 3, cx + 1, h - 1, "rust")    # exhaust band
     px(p, cx, 5, "white")
     save(im, "missile_" + name)
 
 
 # --- warheads (bomb shapes, growing) ---
-def warhead(idx, name, r):
-    s = r * 2 + 4
+def warhead(idx, name, s):
     im, p = new(s, s)
     c = s // 2
+    r = s // 2 - 2
     disc(p, c, c + 1, r, ["steel", "gray5", "gray4", "steel_d"][idx])
     rect(p, c - 1, 0, c + 1, 2, "gray2")             # cap
     px(p, c - r + 1, c - r + 3, "white")             # glint
     for i in range(idx + 1):                        # yield stripes
-        rect(p, c - r + 2 + i * 3, c + r - 2, c - r + 3 + i * 3, c + r - 1, "red")
+        x = c - r + 1 + i * 2
+        if x < c + r:
+            rect(p, x, c, x, c + 1, "red")
     save(im, "warhead_" + name)
 
 
 # --- bombers (side view jets) ---
 def bomber(name, big):
-    w, h = (32, 14) if big else (26, 12)
+    w, h = (28, 12) if big else (24, 10)
     im, p = new(w, h)
     y = h // 2
     rect(p, 2, y - 1, w - 4, y + 1, "steel")         # fuselage
@@ -270,21 +272,21 @@ def bomber(name, big):
 
 # --- defenses ---
 def defense(name):
-    im, p = new(24, 20)
+    im, p = new(20, 14)
     if name == "laser":
-        rect(p, 10, 12, 13, 18, "gray2")             # tripod
-        px(p, 7, 18, "gray2"); px(p, 16, 18, "gray2")
-        disc(p, 11, 8, 6, "gray5")                   # dish
-        disc(p, 11, 8, 4, "green1")
-        rect(p, 11, 8, 18, 9, "green2")              # emitter
-        px(p, 19, 8, "yellow"); px(p, 20, 8, "yellow")
+        rect(p, 8, 9, 11, 12, "gray2")               # tripod
+        px(p, 6, 12, "gray2"); px(p, 13, 12, "gray2")
+        disc(p, 9, 6, 5, "gray5")                    # dish
+        disc(p, 9, 6, 3, "green1")
+        rect(p, 9, 6, 15, 7, "green2")               # emitter
+        px(p, 16, 6, "yellow"); px(p, 17, 6, "yellow")
     else:
-        rect(p, 8, 8, 15, 15, "steel")               # cannon body
-        rect(p, 15, 4, 22, 6, "steel_d")             # barrel up-right
-        rect(p, 4, 10, 7, 13, "blue1")               # solar panel
-        rect(p, 16, 10, 19, 13, "blue1")
-        rect(p, 9, 16, 14, 18, "gray2")
-        px(p, 22, 3, "yellow"); px(p, 23, 2, "yellow")
+        rect(p, 6, 6, 12, 11, "steel")               # cannon body
+        rect(p, 12, 3, 17, 5, "steel_d")             # barrel up-right
+        rect(p, 3, 8, 5, 10, "blue1")                # solar panel
+        rect(p, 13, 8, 16, 10, "blue1")
+        rect(p, 7, 12, 11, 13, "gray2")
+        px(p, 17, 2, "yellow"); px(p, 18, 1, "yellow")
     save(im, "defense_" + name)
 
 
@@ -359,14 +361,14 @@ for i in range(5):
     face(i)
 for k in ["tent", "hut", "cottage", "mansion", "metropolis", "crater", "dome"]:
     city(k)
-missile(0, "carnage", 12, "steel", "red")
-missile(1, "gravedigger", 14, "gray5", "rust")
-missile(2, "deathbringer", 16, "steel_d", "red")
-missile(3, "pacifier", 18, "gray6", "purple")
-warhead(0, "w10", 4)
-warhead(1, "w20", 5)
-warhead(2, "w50", 6)
-warhead(3, "w100", 7)
+missile(0, "carnage", 9, "steel", "red")
+missile(1, "gravedigger", 10, "gray5", "rust")
+missile(2, "deathbringer", 11, "steel_d", "red")
+missile(3, "pacifier", 12, "gray6", "purple")
+warhead(0, "w10", 8)
+warhead(1, "w20", 9)
+warhead(2, "w50", 10)
+warhead(3, "w100", 12)
 bomber("np1", False)
 bomber("gr2", True)
 defense("laser")

@@ -298,14 +298,25 @@ func _build() -> void:
 
 func _weapon_panel(pos: Vector2, size: Vector2, title: String, textures: Array) -> void:
 	_panel(pos, size, GREEN0, GREEN2)
-	var x := pos.x + 4
+	# even, centered distribution inside the icon zone (title strip reserved)
+	var inner := size.x - 8.0
+	var total := 0.0
+	for t in textures:
+		total += t.get_width()
+	var n := textures.size()
+	var gap := 4.0
+	if n > 1:
+		gap = clampf((inner - total) / (n - 1), 2.0, 10.0)
+	var row := total + gap * (n - 1)
+	var x := pos.x + (size.x - row) / 2.0
+	var zb := pos.y + size.y - 13.0
 	for t in textures:
 		var tr := TextureRect.new()
-		tr.position = Vector2(x, pos.y + 3)
+		tr.position = Vector2(roundf(x), zb - t.get_height())
 		tr.size = Vector2(t.get_width(), t.get_height())
 		tr.texture = t
 		add_child(tr)
-		x += t.get_width() + 4
+		x += t.get_width() + gap
 	_label(self, Vector2(pos.x + 2, pos.y + size.y - 12), Vector2(size.x - 4, 10), title, YELLOW, 8)
 
 
