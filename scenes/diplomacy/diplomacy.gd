@@ -496,13 +496,33 @@ func refresh() -> void:
 	if planned.is_empty():
 		planned_label.text = ("Targeting: click an enemy city." if mode == "pick_target" else "No action planned yet.")
 	else:
-		planned_label.text = "PLANNED: %s" % JSON.stringify(planned)
+		planned_label.text = "PLANNED: %s" % _plan_text(planned)
 	if planned.is_empty() and mode == "idle":
 		if viewing != me:
 			var lines: Array = _quotes().get(s.nations[viewing]["leader_id"], ["..."])
 			_status("%s: \"%s\"" % [_name(viewing), lines[(s.turn + viewing) % lines.size()]])
 		else:
 			_status("Choose ONE action, set your attitudes, then click the NUCLEAR WAR logo.")
+
+
+func _plan_text(a: Dictionary) -> String:
+	var s := _s()
+	match a["type"]:
+		"build":
+			return "BUILD %s" % s.defs.item(a["item"])["name"]
+		"ready":
+			return "READY %s for loading" % s.defs.item(a["item"])["name"]
+		"defense":
+			return "DEPLOY %s" % s.defs.item(a["item"])["name"]
+		"load":
+			return "LOAD %s onto readied carrier, strike %s city %d" % [
+				s.defs.item(a["item"])["name"], _name(a["target_nation"]), int(a["target_city"]) + 1]
+		"propaganda":
+			return "PROPAGANDA against %s city %d" % [_name(a["target_nation"]), int(a["target_city"]) + 1]
+		"pass":
+			return "PASS (wasting time)"
+		_:
+			return str(a["type"]).to_upper()
 
 
 func _quotes() -> Dictionary:
