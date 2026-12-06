@@ -9,7 +9,8 @@ var failures: Array = []
 
 
 func _init() -> void:
-	var sprites := ["desert", "dunes", "sun", "logo", "icon"]
+	var sprites := ["desert", "dunes", "sun", "logo", "icon",
+		"arrow_r", "pad_ready", "pad_loaded", "loop_diagram", "intercept_diagram"]
 	for i in 5:
 		sprites.append("face_%d" % i)
 	for c in ["tent", "hut", "cottage", "mansion", "metropolis", "crater", "dome"]:

@@ -423,9 +423,119 @@ def icon():
     save(im, "icon")
 
 
+
+# --- tutorial diagrams (own imagery, same palette) ---
+def arrow_r():
+    im, p = new(12, 10)
+    rect(p, 0, 4, 6, 5, "gray6")
+    for i in range(5):
+        half = 4 - i
+        rect(p, 6 + i, 4 - half, 6 + i, 5 + half, "gray6")
+    for i in range(4):
+        px(p, 7 + i, 6 + (3 - i), "black")
+    save(im, "arrow_r")
+
+
+def _pad(p, loaded):
+    rect(p, 4, 22, 19, 23, "gray2")
+    px(p, 6, 24, "gray1"); px(p, 17, 24, "gray1")
+    rect(p, 10, 8, 13, 21, "steel")
+    rect(p, 10, 6, 13, 7, "rust")
+    rect(p, 11, 4, 12, 5, "rust")
+    rect(p, 10, 12, 13, 12, "steel_d"); rect(p, 10, 16, 13, 16, "steel_d")
+    px(p, 9, 20, "rust"); px(p, 14, 20, "rust")
+    px(p, 9, 21, "rust"); px(p, 14, 21, "rust")
+    if loaded:
+        rect(p, 10, 9, 13, 11, "yellow")
+        rect(p, 15, 6, 18, 7, "red")
+        px(p, 15, 8, "gray2")
+
+
+def pad_ready():
+    im, p = new(24, 26)
+    _pad(p, False)
+    save(im, "pad_ready")
+
+
+def pad_loaded():
+    im, p = new(24, 26)
+    _pad(p, True)
+    save(im, "pad_loaded")
+
+
+def _line(p, x0, y0, x1, y1, c, w=2):
+    n = max(abs(x1 - x0), abs(y1 - y0))
+    for i in range(n + 1):
+        x = x0 + (x1 - x0) * i // max(n, 1)
+        y = y0 + (y1 - y0) * i // max(n, 1)
+        rect(p, x, y, x + w - 1, y + w - 1, c)
+
+
+def _head(p, x, y, dx, dy, c):
+    # chevron pointing along (dx,dy)
+    for i in range(4):
+        px(p, x - dx * i - dy * i // 2, y - dy * i - dx * i // 2, c)
+        px(p, x - dx * i + dy * i // 2, y - dy * i + dx * i // 2, c)
+
+
+def loop_diagram():
+    im, p = new(150, 70)
+    # PLAN node: mini console
+    rect(p, 8, 8, 44, 34, "gray5")
+    rect(p, 12, 12, 30, 26, "green0")
+    for y in (15, 19, 23):
+        rect(p, 14, y, 28, y, "green2")
+    rect(p, 33, 12, 40, 19, "blue1")
+    rect(p, 33, 22, 40, 26, "black")
+    # RESOLVE node: earth under blast
+    disc(p, 117, 21, 14, "blue0")
+    disc(p, 117, 21, 12, "blue1")
+    disc(p, 112, 17, 4, "green1")
+    disc(p, 122, 25, 3, "green1")
+    disc(p, 126, 12, 4, "rust")
+    disc(p, 126, 12, 2, "yellow")
+    # NEXT node: sun + growing city
+    disc(p, 72, 52, 6, "yellow")
+    disc(p, 72, 52, 3, "cream")
+    rect(p, 56, 58, 64, 64, "cream")
+    for i in range(5):
+        rect(p, 60 - i, 54 + i, 60 + i, 54 + i, "red")
+    rect(p, 84, 60, 90, 64, "gray4")
+    rect(p, 85, 56, 89, 59, "steel")
+    # arrows plan->resolve->next->plan
+    _line(p, 48, 20, 96, 20, "gray6")
+    _head(p, 100, 21, 1, 0, "gray6")
+    _line(p, 112, 38, 92, 52, "gray6")
+    _head(p, 89, 54, -1, 1, "gray6")
+    _line(p, 52, 56, 30, 40, "gray6")
+    _head(p, 27, 38, -1, -1, "gray6")
+    save(im, "loop_diagram")
+
+
+def intercept_diagram():
+    im, p = new(72, 36)
+    _line(p, 6, 6, 26, 17, "steel", 3)
+    rect(p, 27, 18, 30, 20, "rust")
+    disc(p, 40, 22, 9, "green1")
+    disc(p, 40, 22, 7, "gray1")
+    disc(p, 40, 22, 5, "green2")
+    rect(p, 36, 30, 44, 33, "gray2")
+    _line(p, 31, 20, 36, 22, "yellow", 1)
+    for sx, sy in ((50, 14), (54, 11), (58, 16), (62, 13)):
+        px(p, sx, sy, "steel")
+    for sx, sy in ((46, 9), (49, 6), (56, 7)):
+        px(p, sx, sy, "yellow")
+    save(im, "intercept_diagram")
+
+
 desert()
 dunes()
 sun()
 logo()
 icon()
+arrow_r()
+pad_ready()
+pad_loaded()
+loop_diagram()
+intercept_diagram()
 print("done")

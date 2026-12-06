@@ -14,6 +14,7 @@ var autoplay := false
 var shot_dir := ""
 var shot_idx := 0
 var pending_shot := false
+var shot_wait := 0
 
 
 func _ready() -> void:
@@ -35,15 +36,25 @@ func _ready() -> void:
 			[true, true, false, false, false], 42)
 	else:
 		show_leader_select()
+		if "tutorial" in OS.get_cmdline_user_args():
+			current_scene.open_tutorial()
 
 
 func _process(_dt: float) -> void:
 	if pending_shot:
 		pending_shot = false
-		var img := get_viewport().get_texture().get_image()
-		if img != null and not img.is_empty():
-			img.save_png("%s/phase_%02d.png" % [shot_dir, shot_idx])
-			shot_idx += 1
+		shot_wait = 2  # let the new scene draw before grabbing the viewport
+	elif shot_wait > 0:
+		shot_wait -= 1
+		if shot_wait == 0:
+			var img := get_viewport().get_texture().get_image()
+			if img != null and not img.is_empty():
+				var corner := img.get_pixel(8, 8)
+				if corner == Color(0, 0, 0, 0) or corner == Color(0, 0, 0, 1):
+					shot_wait = 1  # viewport not drawn yet (shader compile); retry
+				else:
+					img.save_png("%s/phase_%02d.png" % [shot_dir, shot_idx])
+					shot_idx += 1
 
 
 func _swap(node: Control) -> void:

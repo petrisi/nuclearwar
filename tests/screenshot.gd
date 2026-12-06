@@ -17,6 +17,22 @@ func _run() -> void:
 	await process_frame
 	_shot("01_leader_select")
 
+	var ls0 = main.current_scene
+	ls0.open_tutorial()
+	await process_frame
+	_shot("01b_tut_loop")
+	ls0.tut._on_next()
+	await process_frame
+	_shot("01c_tut_nuke")
+	ls0.tut._on_next()
+	await process_frame
+	_shot("01d_tut_diplomacy")
+	ls0.tut._on_next()
+	await process_frame
+	_shot("01e_tut_controls")
+	ls0.tut._on_back()
+	await process_frame
+
 	# Hotseat: 2 humans + 3 AI.
 	main._on_game_requested(["raygun", "castro", "mao", "farmer", "ghanji"], [true, true, false, false, false], 42)
 	await process_frame

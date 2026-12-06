@@ -4,6 +4,7 @@ extends Control
 signal game_requested(leader_ids: Array, human_flags: Array, seed_v: int)
 
 const MAX_SLOTS := 5
+const Tutorial := preload("res://scenes/tutorial/tutorial.tscn")
 
 var defs: NWDefs
 var slots: Array = []
@@ -11,6 +12,7 @@ var human: Array = []
 var leader_btns: Dictionary = {}
 var slot_rows: Array = []
 var start_btn: Button
+var tut: Control
 
 
 func _ready() -> void:
@@ -53,7 +55,17 @@ func _ready() -> void:
 	start_btn = NWUi.button(self, Vector2(240, 362), Vector2(160, 28), "START THE WORLD", 12)
 	start_btn.disabled = true
 	start_btn.pressed.connect(_on_start)
+	var tb := NWUi.button(self, Vector2(410, 362), Vector2(130, 28), "HOW TO PLAY", 12)
+	tb.pressed.connect(open_tutorial)
+	tut = Tutorial.instantiate()
+	tut.visible = false
+	add_child(tut)
 	_refresh()
+
+
+func open_tutorial() -> void:
+	NWAudio.play("click")
+	tut.open()
 
 
 func _on_leader(id: String) -> void:
