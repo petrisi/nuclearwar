@@ -60,3 +60,13 @@ bottom-aligns icons on that line, and centers the row with equal gaps
 source so every row fits: missiles 1x 6x9..9x12, warheads 1x 8/9/10/12 sq,
 bombers 1x 24x10 / 28x12, defenses 1x 20x14 (all saved @2x). Warhead yield
 stripes are clamped to the sphere chord so they never poke outside the disc.
+
+## City icons: AI-generated, adopted 2026-12-06
+All seven city tiers (tent/hut/cottage/mansion/metropolis/crater/dome) use
+qwen-image-3.0-pro generations pixelated by `tools/pixelate_city.py`
+(BOX downscale to 32x24, game-palette quantize, 2x save, border flood-fill
+black->alpha). User approved the in-game look; procedural set stays in git
+history (pre-`f48bf1c`) and behind `NW_PROCEDURAL_CITIES=1` in
+`tools/make_sprites.py`. `make_sprites.py` is import-safe: generation runs
+only under `__main__`, so helper scripts never clobber adopted art.
+Candidates + comparison sheet: `docs/experiments/city-icons/`.

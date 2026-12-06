@@ -12,7 +12,8 @@ All art and sound in this repo are our own; the title honors the original.
 
 Complete playable homage in the original's console art style: leader select →
 hotseat diplomacy terminal → global monitor → game over, with synthesized
-SFX/title march, 10 pixelated leader caricatures and procedural pixel sprites.
+SFX/title march, 10 pixelated leader caricatures, procedural pixel sprites and
+AI-generated city icons (pixelated to the game palette, user-approved).
 A four-page illustrated HOW TO PLAY tutorial (own-made diagram art) opens from
 the main menu and explains the game loop and the BUILD → READY → LOAD nuke
 pipeline.

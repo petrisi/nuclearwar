@@ -6,6 +6,7 @@ Draws at 1x (320x200 era sizes), saves at 2x nearest-neighbour into assets/sprit
 Requires: Pillow. Run: python3 tools/make_sprites.py
 """
 import os
+import math
 from PIL import Image
 
 OUT = os.path.join(os.path.dirname(__file__), "..", "assets", "sprites")
@@ -356,27 +357,31 @@ def sun():
     save(im, "sun")
 
 
-import math
-for i in range(5):
-    face(i)
-for k in ["tent", "hut", "cottage", "mansion", "metropolis", "crater", "dome"]:
-    city(k)
-missile(0, "carnage", 9, "steel", "red")
-missile(1, "gravedigger", 10, "gray5", "rust")
-missile(2, "deathbringer", 11, "steel_d", "red")
-missile(3, "pacifier", 12, "gray6", "purple")
-warhead(0, "w10", 8)
-warhead(1, "w20", 9)
-warhead(2, "w50", 10)
-warhead(3, "w100", 12)
-bomber("np1", False)
-bomber("gr2", True)
-defense("laser")
-defense("peacekeeper")
-for f in range(4):
-    explosion(f)
-for c in range(3):
-    earth(c)
+def _gen_base():
+    for i in range(5):
+        face(i)
+    # City icons were adopted from the AI pipeline (tools/gen_city_icons.sh +
+    # pixelate_city.py, user-approved 2026-12-06). Regenerate the procedural
+    # set only when explicitly requested, so factory runs never clobber them.
+    if os.environ.get("NW_PROCEDURAL_CITIES"):
+        for k in ["tent", "hut", "cottage", "mansion", "metropolis", "crater", "dome"]:
+            city(k)
+    missile(0, "carnage", 9, "steel", "red")
+    missile(1, "gravedigger", 10, "gray5", "rust")
+    missile(2, "deathbringer", 11, "steel_d", "red")
+    missile(3, "pacifier", 12, "gray6", "purple")
+    warhead(0, "w10", 8)
+    warhead(1, "w20", 9)
+    warhead(2, "w50", 10)
+    warhead(3, "w100", 12)
+    bomber("np1", False)
+    bomber("gr2", True)
+    defense("laser")
+    defense("peacekeeper")
+    for f in range(4):
+        explosion(f)
+    for c in range(3):
+        earth(c)
 
 # --- embossed metal logo, 5x7 pixel font at 2x cell (130x14 @1x) ---
 FONT = {
@@ -530,14 +535,20 @@ def intercept_diagram():
     save(im, "intercept_diagram")
 
 
-desert()
-dunes()
-sun()
-logo()
-icon()
-arrow_r()
-pad_ready()
-pad_loaded()
-loop_diagram()
-intercept_diagram()
-print("done")
+def main():
+    _gen_base()
+    desert()
+    dunes()
+    sun()
+    logo()
+    icon()
+    arrow_r()
+    pad_ready()
+    pad_loaded()
+    loop_diagram()
+    intercept_diagram()
+    print("done")
+
+
+if __name__ == "__main__":
+    main()
