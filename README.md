@@ -13,6 +13,9 @@ All art and sound in this repo are our own; the title honors the original.
 Complete playable homage in the original's console art style: leader select →
 hotseat diplomacy terminal → global monitor → game over, with synthesized
 SFX/title march, 10 pixelated leader caricatures and procedural pixel sprites.
+A four-page illustrated HOW TO PLAY tutorial (own-made diagram art) opens from
+the main menu and explains the game loop and the BUILD → READY → LOAD nuke
+pipeline.
 Core rules, flow and the five personality AIs (+ leader quirks) are implemented
 and test-covered; balance tuned via 300-game AI-vs-AI simulations.
 **Windows + Linux export presets** exist and the shipped binaries are verified
