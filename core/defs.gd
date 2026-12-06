@@ -10,6 +10,7 @@ var bombers: Array = []
 var defenses: Array = []
 var disasters: Array = []
 var tuning: Dictionary = {}
+var ai: Dictionary = {}
 
 var _by_id: Dictionary = {}
 
@@ -24,6 +25,7 @@ static func load_all(data_dir: String = "res://data") -> NWDefs:
 	d.defenses = weapons.get("defenses", [])
 	d.disasters = _read_json(data_dir + "/disasters.json").get("disasters", [])
 	d.tuning = _read_json(data_dir + "/tuning.json")
+	d.ai = _read_json(data_dir + "/ai.json")
 	for group in [d.leaders, d.warheads, d.missiles, d.bombers, d.defenses, d.disasters]:
 		for item in group:
 			d._by_id[item["id"]] = item
@@ -46,6 +48,8 @@ func _validate() -> void:
 	assert(disasters.size() == 9, "expected 9 disasters")
 	for l in leaders:
 		assert(l["personality"] in ["standard", "pacifist", "liar", "chaotic", "warmonger"])
+	for p in ["standard", "pacifist", "liar", "chaotic", "warmonger"]:
+		assert(ai.get("personalities", {}).has(p), "ai.json missing personality " + p)
 
 
 func item(id: String) -> Dictionary:

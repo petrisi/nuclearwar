@@ -7,6 +7,13 @@ Satirical turn-based strategy remake of New World Computing's *Nuclear War*
 - Engine rationale & architecture: [`docs/engine-proposal.md`](docs/engine-proposal.md)
 - Original Amiga manual (research source): [`docs/research/lemonamiga-manual.txt`](docs/research/lemonamiga-manual.txt)
 
+## Status
+
+Playable grey-box remake: leader select → hotseat diplomacy → global monitor → game over.
+Core rules, flow and the five personality AIs (+ leader quirks) are implemented and
+test-covered; balance tuned via 300-game AI-vs-AI simulations. Next: art/sound pass,
+then export presets for Windows/Linux.
+
 ## Multiplayer
 
 Hotseat (2–5 humans, AI fills up to 5 nations) is in scope from day one.
@@ -24,8 +31,10 @@ godot --headless --path . --quit-after 5   # smoke test, no GPU needed
 ## Tests
 
 ```sh
-godot --headless --path . -s tests/test_core.gd    # core rules (1157 checks)
+godot --headless --path . -s tests/test_core.gd    # core rules (1396 checks)
 godot --headless --path . -s tests/test_flow.gd    # hotseat flow / phases
+godot --headless --path . -s tests/test_ai.gd      # AI personalities / quirks
+godot --headless --path . -s tests/sim_balance.gd  # 300-game AI balance report
 # visual smoke (needs xvfb + mesa): saves PNGs of every screen to /tmp/shots
 xvfb-run -a godot --path . --rendering-driver opengl3 -s tests/screenshot.gd
 ```

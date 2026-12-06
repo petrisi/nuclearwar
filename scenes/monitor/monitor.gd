@@ -130,7 +130,7 @@ func _format(e: Dictionary) -> String:
 		"wasted_carrier": return "%s wastes a readied %s." % [_nm(e["nation"]), flow.state.defs.item(e["item"])["name"]]
 		"bomber_nullified": return "%s's bomber is nullified." % _nm(e["nation"])
 		"propaganda": return "%s's propaganda lures %dM from %s city %d." % [_nm(e["from"]), e["migrated_m"], _nm(e["to"]), e["city"] + 1]
-		"propaganda_fizzle": return "%s's propaganda campaign fizzles." % _nm(e["from"])
+		"propaganda_fizzle": return "%s's propaganda campaign fizzles." % _nm(e["nation"])
 		"backfire": return "%s's propaganda BACKFIRES!" % _nm(e["nation"])
 		"disaster": return "%s hits %s city %d — %s." % [flow.state.defs.item(e["disaster"])["name"].to_upper(), _nm(e["nation"]), e["city"] + 1, _disaster_detail(e)]
 		"warhead_falloff": return "%s's oversized warhead falls off before impact!" % _nm(e["from"])

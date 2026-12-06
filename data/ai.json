@@ -1,0 +1,63 @@
+{
+  "_note": "ASSUMPTION tables: the manual describes personalities qualitatively; these numbers are our reconstruction, tuned via tests/sim_balance.gd. launch = chance to fire a readied+loaded carrier; propaganda/build/defense = chance per turn when applicable; target = targeting mode; faces = displayed-attitude policy; cornered_pop = population at which a Pacifist considers nukes.",
+  "personalities": {
+    "standard": {
+      "launch": 0.8,
+      "propaganda": 0.15,
+      "build": 0.55,
+      "defense": 0.35,
+      "target": "hated",
+      "faces": "mirror",
+      "cornered_pop": 0,
+      "ready": 0.8
+    },
+    "pacifist": {
+      "launch": 0.5,
+      "propaganda": 0.45,
+      "build": 0.25,
+      "defense": 0.5,
+      "target": "hated",
+      "faces": "peace",
+      "cornered_pop": 12,
+      "ready": 0.3
+    },
+    "liar": {
+      "launch": 0.85,
+      "propaganda": 0.2,
+      "build": 0.5,
+      "defense": 0.3,
+      "target": "opportunist",
+      "faces": "smile",
+      "cornered_pop": 0,
+      "ready": 0.8
+    },
+    "chaotic": {
+      "launch": 0.9,
+      "propaganda": 0.3,
+      "build": 0.4,
+      "defense": 0.2,
+      "target": "random",
+      "faces": "random",
+      "cornered_pop": 0,
+      "ready": 0.7
+    },
+    "warmonger": {
+      "launch": 0.95,
+      "propaganda": 0.15,
+      "build": 0.8,
+      "defense": 0.6,
+      "target": "hated_weak",
+      "faces": "war",
+      "cornered_pop": 0,
+      "ready": 0.95,
+      "defense_build": 0.3,
+      "blitz_turn": 12,
+      "blitz_stock": 6
+    }
+  },
+  "quirk_chances": {
+    "violence_fits": 0.15,
+    "nap_cranky": 0.2,
+    "random_aid": 0.2
+  }
+}

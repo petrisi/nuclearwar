@@ -55,7 +55,7 @@ func submit(action: Dictionary) -> void:
 func _resolve() -> void:
 	for i in state.living_nations():
 		if not pending.has(i):
-			pending[i] = NWRandomAI.choose(state, i)  # PLACEHOLDER until step 2b
+			pending[i] = NWAI.choose(state, i)
 	last_events = NWResolver.resolve_turn(state, pending)
 	current = -1
 	phase = "resolution"

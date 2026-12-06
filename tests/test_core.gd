@@ -26,6 +26,7 @@ func _init() -> void:
 	test_final_strike()
 	test_all_dead_nobody_wins()
 	test_betrayal_mirror()
+	test_affinity_decay()
 	test_farmer_crisis()
 	test_khadaffy_oversize()
 	test_dome_city()
@@ -97,7 +98,7 @@ func test_build_chance_formula() -> void:
 
 func test_build_and_stockpile_penalty() -> void:
 	var s = make_game(1, ["raygun", "castro", "mao", "farmer", "ghanji"], [true, false, false, false, false],
-		{"build_base_chance": 1.0, "build_max_chance": 1.0, "farmer_crisis_chance": 0.0})
+		{"build_base_chance": 1.0, "build_max_chance": 1.0, "farmer_crisis_chance": 0.0, "aff_decay_per_turn": 0})
 	var ev = Resolver.resolve_turn(s, {0: {"type": "build", "item": "carnage"}})
 	ok(find(ev, "build_ok").size() == 1 and s.stock_count(s.nations[0], "carnage") == 1, "build: success")
 	ev = Resolver.resolve_turn(s, {0: {"type": "build", "item": "w10"}})
@@ -111,7 +112,7 @@ func test_build_and_stockpile_penalty() -> void:
 
 func test_strike_flow() -> void:
 	var s = make_game(2, ["raygun", "castro", "mao", "farmer", "ghanji"], [true, false, false, false, false],
-		{"damage_min_mult": 1.0, "damage_max_mult": 1.0})
+		{"damage_min_mult": 1.0, "damage_max_mult": 1.0, "aff_decay_per_turn": 0})
 	give(s, 0, "carnage")
 	give(s, 0, "w10")
 	var ev = Resolver.resolve_turn(s, {0: {"type": "ready", "item": "carnage"}})
@@ -128,7 +129,7 @@ func test_defenses() -> void:
 	# MANUAL: a defense intercepts during the turn it is deployed — so it must be
 	# deployed on the SAME turn the enemy's warhead arrives (predict the attack).
 	var s = make_game(3, ["raygun", "castro", "mao", "farmer", "ghanji"], [true, false, false, false, false],
-		{"damage_min_mult": 1.0, "damage_max_mult": 1.0})
+		{"damage_min_mult": 1.0, "damage_max_mult": 1.0, "aff_decay_per_turn": 0})
 	give(s, 0, "carnage")
 	give(s, 0, "w10")
 	give(s, 1, "laser_net")
@@ -194,7 +195,7 @@ func test_wasted_missile() -> void:
 func test_propaganda_success() -> void:
 	var s = make_game(6, ["raygun", "castro", "mao", "farmer", "ghanji"], [true, false, false, false, false],
 		{"propaganda_success_chance": 1.0, "propaganda_backfire_chance": 0.0,
-		 "propaganda_min_m": 3, "propaganda_max_m": 3})
+		 "propaganda_min_m": 3, "propaganda_max_m": 3, "aff_decay_per_turn": 0})
 	var ev = Resolver.resolve_turn(s, {0: {"type": "propaganda", "target_nation": 1, "target_city": 0}})
 	var p = find(ev, "propaganda")
 	ok(p.size() == 1 and p[0]["migrated_m"] == 3, "propaganda: 3M migrate")
@@ -203,7 +204,7 @@ func test_propaganda_success() -> void:
 	# Ghanji boost: 3 * 1.5 = 4.5 -> 5 (rounded), capped by city pop.
 	var s2 = make_game(7, ["ghanji", "castro", "mao", "farmer", "raygun"], [true, false, false, false, false],
 		{"propaganda_success_chance": 1.0, "propaganda_backfire_chance": 0.0,
-		 "propaganda_min_m": 3, "propaganda_max_m": 3})
+		 "propaganda_min_m": 3, "propaganda_max_m": 3, "aff_decay_per_turn": 0})
 	ev = Resolver.resolve_turn(s2, {0: {"type": "propaganda", "target_nation": 1, "target_city": 0}})
 	ok(find(ev, "propaganda")[0]["migrated_m"] == 5, "propaganda: ghanji 1.5x boost")
 	# Draining a city to zero craters it.
@@ -271,9 +272,23 @@ func test_all_dead_nobody_wins() -> void:
 	ok(find(ev, "game_over").size() == 1, "all dead: game_over event")
 
 
+func test_affinity_decay() -> void:
+	# ASSUMPTION knob: grudges cool toward 50 each turn (keeps coalitions from being permanent).
+	var s = make_game(21, ["raygun", "castro", "mao", "farmer", "ghanji"], [true, false, false, false, false],
+		{"aff_decay_per_turn": 3, "aff_waste_time_delta": 0, "face_reactions": {}})
+	s.diplomacy.affinity[1][0] = 20
+	s.diplomacy.affinity[0][1] = 90
+	Resolver.resolve_turn(s, {0: {"type": "pass"}})
+	ok(s.diplomacy.affinity[1][0] == 23, "decay: hate 20 -> 23 (got %d)" % s.diplomacy.affinity[1][0])
+	ok(s.diplomacy.affinity[0][1] == 87, "decay: love 90 -> 87 (got %d)" % s.diplomacy.affinity[0][1])
+	s.diplomacy.affinity[1][0] = 50
+	Resolver.resolve_turn(s, {0: {"type": "pass"}})
+	ok(s.diplomacy.affinity[1][0] == 50, "decay: neutral stays neutral")
+
+
 func test_betrayal_mirror() -> void:
 	var s = make_game(13, ["raygun", "castro", "mao", "farmer", "ghanji"], [true, false, false, false, false],
-		{"damage_min_mult": 1.0, "damage_max_mult": 1.0})
+		{"damage_min_mult": 1.0, "damage_max_mult": 1.0, "aff_decay_per_turn": 0})
 	give(s, 0, "carnage")
 	give(s, 0, "w10")
 	s.diplomacy.affinity[1][0] = 90
@@ -323,7 +338,7 @@ func test_dome_city() -> void:
 
 func test_hotseat_five_humans() -> void:
 	var s = make_game(18, ["raygun", "castro", "mao", "farmer", "ghanji"], [true, true, true, true, true],
-		{"build_base_chance": 1.0, "build_max_chance": 1.0, "farmer_crisis_chance": 0.0})
+		{"build_base_chance": 1.0, "build_max_chance": 1.0, "farmer_crisis_chance": 0.0, "aff_decay_per_turn": 0})
 	for i in 5:
 		ok(s.nations[i]["is_human"], "hotseat: nation %d human" % i)
 	for t in 5:

@@ -347,7 +347,7 @@ func _quirk_booms() -> void:
 	# MANUAL: Mao's reign is interrupted by rapid population increases.
 	for n in s.nations:
 		if n["alive"] and s.has_quirk(n, "population_boom") and s.rng.chance(d.tf("mao_boom_chance", 0.08)):
-			var amount := s.rng.between(5, 15)
+			var amount := s.rng.between(3, 10)
 			var c := s.add_pop(n, amount)
 			if c >= 0:
 				_emit("quirk", {"nation": n["idx"], "quirk": "population_boom", "city": c, "added_m": amount})
@@ -483,6 +483,19 @@ func _affinity_bookkeeping(acts: Dictionary) -> void:
 			else:
 				delta = int(table[face])
 			s.diplomacy.adjust(i, j, delta)
+	# ASSUMPTION: old grudges cool off — affinity relaxes toward neutral each turn
+	# (the manual documents action deltas but no decay; without it, coalitions are permanent).
+	var decay := d.ti("aff_decay_per_turn", 2)
+	if decay > 0:
+		for i in s.living_nations():
+			for j in s.living_nations():
+				if i == j:
+					continue
+				var a := int(s.diplomacy.affinity[i][j])
+				if a > 50:
+					s.diplomacy.adjust(i, j, -mini(decay, a - 50))
+				elif a < 50:
+					s.diplomacy.adjust(i, j, mini(decay, 50 - a))
 
 
 func _dome_check() -> void:

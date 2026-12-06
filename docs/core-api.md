@@ -53,7 +53,23 @@ in core. AI personalities (step 2b) will produce the same action dicts.
 
 `core/game_flow.gd` (`NWFlow`) drives phases: `setup → [pass → planning]* → resolution → game_over`.
 Living humans plan in nation-index order; the pass-the-device screen appears only with
-2+ humans. `core/ai_random.gd` is a **placeholder** random AI (replaced in step 2b).
+2+ humans.
+
+## AI personalities (step 2b)
+
+`core/ai.gd` (`NWAI.choose(state, nation)`) emits the same action dicts as humans and sets
+displayed faces each turn. Parameters: `data/ai.json` (per-personality launch/propaganda/
+build/defense/ready chances, targeting mode, face policy, pacifist cornered threshold,
+warmonger blitz gate). Leader quirks modify mood/targeting (violence_fits, nap_cranky,
+courts_strong, false_friend, random_aid, no_first_nuke). Decision order:
+defend-if-threatened → finish readied carrier → propaganda → ready-if-warhead-fits →
+build → fallback. Uses `state.rng` only (deterministic).
+
+Balance: `tests/sim_balance.gd` (300 AI-vs-AI games) prints win rates and per-personality
+combat diagnostics; exit 1 on hangs/illegal actions. Tuned outcome: standard/pacifist/
+liar/chaotic ≈ 22–25% wins each; warmonger ≈ 5% (high-risk: the manual's mirror-betrayal
+rule makes the world coalition against early aggression). Related assumption knobs:
+`aff_decay_per_turn` (grudges cool toward 50), `defense_build` (defensive industry).
 
 Scenes (grey-box, UI built in code): `leader_select` (10 leaders, 2–5 slots, HUMAN/AI
 toggles) → `diplomacy` (monitors + face cycling + affinity, city viewer with targeting,
