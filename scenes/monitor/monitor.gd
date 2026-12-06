@@ -1,6 +1,6 @@
 extends Control
-## Grey-box Global Monitor: plays the resolver's event list as a ticker log.
-## Click anywhere to fast-forward; CONTINUE returns to planning.
+## Global Monitor in console style: black screen, earth watch, explosion flashes,
+## colored event ticker. Click anywhere to fast-forward; CONTINUE returns to planning.
 signal playback_done
 
 var flow: NWFlow
@@ -12,43 +12,41 @@ var log_box: VBoxContainer
 var scroll: ScrollContainer
 var continue_btn: Button
 var hint: Label
+var flash: TextureRect
+var earth: TextureRect
 
 
 func setup(p_flow: NWFlow) -> void:
 	flow = p_flow
-	var margin := MarginContainer.new()
-	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	for side in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 8)
-	add_child(margin)
-	var vbox := VBoxContainer.new()
-	vbox.add_theme_constant_override("separation", 4)
-	margin.add_child(vbox)
-	var title := Label.new()
+	NWUi.panel(self, Vector2.ZERO, Vector2(640, 400), Color(0.05, 0.05, 0.08), NWUi.GRAY5)
 	var resolved_turn := flow.state.turn if flow.state.game_over else flow.state.turn - 1
-	title.text = "GLOBAL MONITOR — TURN %d RESOLUTION" % maxi(1, resolved_turn)
-	title.add_theme_color_override("font_color", Color(0.2, 0.9, 0.3))
-	title.add_theme_font_size_override("font_size", 14)
-	vbox.add_child(title)
+	var title := NWUi.label(self, Vector2(8, 6), Vector2(420, 16),
+		"GLOBAL MONITOR — TURN %d RESOLUTION" % maxi(1, resolved_turn), NWUi.YELLOW, 12)
+	earth = TextureRect.new()
+	earth.position = Vector2(536, 8)
+	earth.size = Vector2(96, 96)
+	earth.texture = NWUi.tex("earth_0")
+	add_child(earth)
+	flash = TextureRect.new()
+	flash.position = Vector2(288, 24)
+	flash.size = Vector2(64, 64)
+	flash.visible = false
+	add_child(flash)
+	NWUi.panel(self, Vector2(8, 28), Vector2(520, 330), NWUi.GRAY1, NWUi.GRAY5)
 	scroll = ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.position = Vector2(10, 30)
+	scroll.size = Vector2(516, 326)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.gui_input.connect(_on_any_click)
-	vbox.add_child(scroll)
+	add_child(scroll)
 	log_box = VBoxContainer.new()
 	log_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	log_box.add_theme_constant_override("separation", 2)
 	scroll.add_child(log_box)
-	hint = Label.new()
-	hint.text = "click to fast-forward"
-	hint.add_theme_font_size_override("font_size", 9)
-	hint.modulate = Color(1, 1, 1, 0.5)
-	vbox.add_child(hint)
-	continue_btn = Button.new()
-	continue_btn.text = "CONTINUE ▶"
+	hint = NWUi.label(self, Vector2(8, 364), Vector2(300, 12), "click to fast-forward", NWUi.CREAM, 9)
+	continue_btn = NWUi.button(self, Vector2(400, 360), Vector2(120, 26), "CONTINUE ▶", 10)
 	continue_btn.visible = false
 	continue_btn.pressed.connect(func(): playback_done.emit())
-	vbox.add_child(continue_btn)
 
 
 func _process(delta: float) -> void:
@@ -95,6 +93,42 @@ func _append(e: Dictionary) -> void:
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	l.add_theme_color_override("font_color", _color(e["type"]))
 	log_box.add_child(l)
+	var snd := _sfx_for(e)
+	if snd != "":
+		NWAudio.play(snd)
+	if e["type"] in ["impact", "chain_impact", "city_destroyed", "stockpile_chain"]:
+		_flash("explosion_2" if e.get("killed_m", 0) >= 10 else "explosion_1")
+	if e["type"] == "game_over":
+		earth.texture = NWUi.tex("earth_2" if e["winner"] == -1 else "earth_0")
+
+
+func _flash(sprite: String) -> void:
+	flash.texture = NWUi.tex(sprite)
+	flash.visible = true
+	get_tree().create_timer(0.3).timeout.connect(func(): flash.visible = false)
+
+
+func _sfx_for(e: Dictionary) -> String:
+	match e["type"]:
+		"build_ok": return "build"
+		"build_fail": return "build_fail"
+		"ready": return "ready"
+		"defense_deployed": return "defense"
+		"launch", "final_strike": return "launch"
+		"intercept": return "intercept"
+		"impact": return "explosion_big" if e.get("killed_m", 0) >= 10 else "explosion"
+		"city_destroyed", "chain_impact", "stockpile_chain": return "explosion_big"
+		"propaganda": return "propaganda"
+		"backfire": return "backfire"
+		"propaganda_fizzle", "military_exercise", "warhead_falloff": return "fizzle"
+		"eliminated": return "eliminate"
+		"disaster": return "disaster"
+		"quirk": return "laugh"
+		"dome_city": return "confirm"
+		"wasted_carrier", "bomber_nullified", "invalid_action": return "cancel"
+		"stockpile_distrust", "empty_launch_distrust": return "beep"
+		"game_over": return "earth_boom" if e["winner"] == -1 else "fanfare"
+		_: return ""
 
 
 func _color(t: String) -> Color:

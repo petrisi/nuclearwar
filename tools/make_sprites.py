@@ -1,0 +1,304 @@
+#!/usr/bin/env python3
+"""Procedural pixel-art sprite factory for the Nuclear War remake.
+Style inspiration: original Amiga release (metallic console, green weapon panels,
+yellow faces, desert viewer). All art here is our own redrawn work.
+Draws at 1x (320x200 era sizes), saves at 2x nearest-neighbour into assets/sprites/.
+Requires: Pillow. Run: python3 tools/make_sprites.py
+"""
+import os
+from PIL import Image
+
+OUT = os.path.join(os.path.dirname(__file__), "..", "assets", "sprites")
+os.makedirs(OUT, exist_ok=True)
+
+# Palette sampled from reference screenshots of the original (colors as inspiration).
+C = {
+    "black": (0, 0, 0), "white": (255, 255, 255),
+    "gray0": (48, 48, 48), "gray1": (64, 71, 64), "gray2": (96, 103, 96),
+    "gray3": (112, 119, 112), "gray4": (143, 136, 143), "gray5": (175, 168, 175),
+    "gray6": (223, 223, 223),
+    "green0": (0, 103, 48), "green1": (0, 149, 61), "green2": (22, 203, 83),
+    "yellow": (255, 223, 16), "cream": (255, 239, 143),
+    "blue0": (64, 32, 159), "blue1": (64, 71, 207), "blue2": (96, 119, 223),
+    "blue3": (143, 168, 239), "sky": (191, 223, 255),
+    "sand0": (219, 136, 57), "sand1": (255, 184, 112), "rust": (239, 103, 48),
+    "red": (177, 45, 11), "purple": (64, 16, 112),
+    "skin0": (255, 200, 150), "skin1": (230, 160, 100), "skin2": (150, 95, 55),
+    "steel": (190, 198, 205), "steel_d": (120, 128, 135),
+    "olive": (110, 130, 60), "khaki": (180, 170, 120),
+}
+
+
+class Px:
+    """Bounds-guarded pixel access so shapes can overflow a sprite safely."""
+    def __init__(self, im):
+        self.p = im.load(); self.w = im.width; self.h = im.height
+    def __setitem__(self, xy, v):
+        x, y = xy
+        if 0 <= x < self.w and 0 <= y < self.h:
+            self.p[x, y] = v
+
+
+def new(w, h, bg=None):
+    im = Image.new("RGBA", (w, h), (0, 0, 0, 0) if bg is None else C[bg] + (255,))
+    return im, Px(im)
+
+
+def save(im, name):
+    im = im.resize((im.width * 2, im.height * 2), Image.NEAREST)
+    im.save(os.path.join(OUT, name + ".png"))
+    print("saved", name, im.size)
+
+
+def rect(p, x0, y0, x1, y1, c):
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            p[x, y] = C[c] + (255,)
+
+
+def px(p, x, y, c):
+    p[x, y] = C[c] + (255,)
+
+
+def disc(p, cx, cy, r, c):
+    for y in range(cy - r, cy + r + 1):
+        for x in range(cx - r, cx + r + 1):
+            if (x - cx) ** 2 + (y - cy) ** 2 <= r * r:
+                px(p, x, y, c)
+
+
+# --- happy faces: 0 hostile .. 4 benevolent (14x14) ---
+def face(idx):
+    im, p = new(14, 14)
+    disc(p, 6, 6, 6, "yellow")
+    disc(p, 6, 6, 6, "yellow")
+    # outline
+    for y in range(14):
+        for x in range(14):
+            if (x - 6) ** 2 + (y - 6) ** 2 in (36, 37, 38, 39, 40, 41, 42):
+                px(p, x, y, "black")
+    px(p, 4, 4, "black"); px(p, 8, 4, "black")  # eyes
+    if idx == 0:  # hostile: brows + frown
+        px(p, 3, 3, "black"); px(p, 4, 3, "black"); px(p, 8, 3, "black"); px(p, 9, 3, "black")
+        for x in range(4, 9): px(p, x, 10, "black")
+        px(p, 3, 9, "black"); px(p, 9, 9, "black")
+    elif idx == 1:  # unfriendly
+        px(p, 3, 3, "black"); px(p, 9, 3, "black")
+        for x in range(4, 9): px(p, x, 9, "black")
+    elif idx == 2:  # neutral
+        for x in range(4, 9): px(p, x, 9, "black")
+    elif idx == 3:  # friendly smile
+        for x in range(4, 9): px(p, x, 9, "black")
+        px(p, 3, 8, "black"); px(p, 9, 8, "black")
+    else:  # benevolent grin
+        for x in range(3, 10): px(p, x, 8, "black")
+        for x in range(4, 9): px(p, x, 9, "black")
+        px(p, 3, 7, "black"); px(p, 9, 7, "black")
+        px(p, 4, 3, "black"); px(p, 8, 3, "black")
+    save(im, "face_%d" % idx)
+
+
+# --- city tiers + crater + dome (28x20) ---
+def city(kind):
+    im, p = new(28, 20)
+    rect(p, 0, 18, 27, 19, "sand0")
+    if kind == "tent":
+        for i in range(8):
+            rect(p, 13 - i, 10 + i, 13 + i, 10 + i, "khaki")
+        rect(p, 12, 14, 14, 17, "gray1")
+    elif kind == "hut":
+        rect(p, 8, 11, 19, 17, "sand1")
+        for i in range(6):
+            rect(p, 13 - i, 6 + i, 13 + i, 6 + i, "rust")
+        rect(p, 12, 13, 15, 17, "gray1")
+    elif kind == "cottage":
+        rect(p, 7, 10, 20, 17, "cream")
+        for i in range(7):
+            rect(p, 13 - i, 4 + i, 13 + i, 4 + i, "red")
+        rect(p, 12, 13, 15, 17, "gray1")
+        rect(p, 9, 12, 10, 13, "blue1"); rect(p, 17, 12, 18, 13, "blue1")
+        rect(p, 18, 2, 19, 5, "gray2")
+    elif kind == "mansion":
+        rect(p, 5, 8, 22, 17, "white")
+        rect(p, 4, 6, 23, 7, "red")
+        rect(p, 10, 3, 17, 5, "white"); rect(p, 9, 2, 18, 2, "red")
+        for x in (7, 12, 17):
+            rect(p, x, 10, x + 2, 12, "blue1"); rect(p, x, 14, x + 2, 16, "blue1")
+        rect(p, 12, 14, 15, 17, "gray1")
+    elif kind == "metropolis":
+        rect(p, 3, 6, 8, 17, "gray4"); rect(p, 10, 2, 16, 17, "steel"); rect(p, 18, 8, 24, 17, "gray5")
+        for y in range(4, 17, 3):
+            for x in (11, 14): px(p, x, y, "yellow")
+        for y in range(8, 17, 3):
+            px(p, 5, y, "yellow"); px(p, 20, y, "yellow"); px(p, 22, y, "yellow")
+        rect(p, 12, 0, 13, 1, "red")
+    elif kind == "crater":
+        disc(p, 13, 12, 6, "gray1")
+        disc(p, 13, 11, 4, "black")
+        px(p, 6, 12, "gray2"); px(p, 21, 13, "gray2"); px(p, 9, 9, "gray2")
+    elif kind == "dome":
+        rect(p, 8, 12, 19, 17, "steel")
+        rect(p, 11, 8, 16, 11, "gray5")
+        for y in range(18):
+            for x in range(28):
+                if 40 <= (x - 13) ** 2 + (y - 17) ** 2 <= 64 and y <= 17:
+                    px(p, x, y, "sky")
+    save(im, "city_" + kind)
+
+
+# --- missiles (vertical, growing) ---
+def missile(idx, name, h, body, tip):
+    w = 8 + idx
+    im, p = new(w, h)
+    cx = w // 2
+    rect(p, cx - 1, 3, cx + 1, h - 4, body)          # body
+    for i in range(3):                              # nose cone
+        rect(p, cx - (i // 2), i, cx + (i // 2), i, tip)
+    rect(p, cx - 3, h - 4, cx - 2, h - 1, "gray2")   # fins
+    rect(p, cx + 2, h - 4, cx + 3, h - 1, "gray2")
+    rect(p, cx - 1, h - 3, cx + 1, h - 1, "rust")    # exhaust band
+    px(p, cx, 5, "white")
+    save(im, "missile_" + name)
+
+
+# --- warheads (bomb shapes, growing) ---
+def warhead(idx, name, r):
+    s = r * 2 + 4
+    im, p = new(s, s)
+    c = s // 2
+    disc(p, c, c + 1, r, ["steel", "gray5", "gray4", "steel_d"][idx])
+    rect(p, c - 1, 0, c + 1, 2, "gray2")             # cap
+    px(p, c - r + 1, c - r + 3, "white")             # glint
+    for i in range(idx + 1):                        # yield stripes
+        rect(p, c - r + 2 + i * 3, c + r - 2, c - r + 3 + i * 3, c + r - 1, "red")
+    save(im, "warhead_" + name)
+
+
+# --- bombers (side view jets) ---
+def bomber(name, big):
+    w, h = (32, 14) if big else (26, 12)
+    im, p = new(w, h)
+    y = h // 2
+    rect(p, 2, y - 1, w - 4, y + 1, "steel")         # fuselage
+    px(p, w - 3, y, "steel"); px(p, w - 2, y, "gray2")
+    rect(p, 1, y - 4, 4, y - 1, "steel_d")           # tail fin
+    for i in range(6):                               # swept wing
+        rect(p, 10 + i, y + 1 + i // 2, 16 + i, y + 2 + i // 2, "gray5")
+    rect(p, 8, y - 3, 12, y - 2, "gray4")            # canopy hump
+    px(p, w - 6, y - 1, "blue1")
+    if big:
+        rect(p, 6, y + 2, 9, y + 3, "gray2")         # engine pod
+    save(im, "bomber_" + name)
+
+
+# --- defenses ---
+def defense(name):
+    im, p = new(24, 20)
+    if name == "laser":
+        rect(p, 10, 12, 13, 18, "gray2")             # tripod
+        px(p, 7, 18, "gray2"); px(p, 16, 18, "gray2")
+        disc(p, 11, 8, 6, "gray5")                   # dish
+        disc(p, 11, 8, 4, "green1")
+        rect(p, 11, 8, 18, 9, "green2")              # emitter
+        px(p, 19, 8, "yellow"); px(p, 20, 8, "yellow")
+    else:
+        rect(p, 8, 8, 15, 15, "steel")               # cannon body
+        rect(p, 15, 4, 22, 6, "steel_d")             # barrel up-right
+        rect(p, 4, 10, 7, 13, "blue1")               # solar panel
+        rect(p, 16, 10, 19, 13, "blue1")
+        rect(p, 9, 16, 14, 18, "gray2")
+        px(p, 22, 3, "yellow"); px(p, 23, 2, "yellow")
+    save(im, "defense_" + name)
+
+
+# --- explosion / mushroom cloud frames (32x32) ---
+def explosion(frame):
+    im, p = new(32, 32)
+    if frame == 0:
+        disc(p, 15, 20, 5, "white"); disc(p, 15, 20, 7, "yellow")
+    elif frame == 1:
+        disc(p, 15, 16, 9, "yellow"); disc(p, 15, 16, 6, "white")
+        rect(p, 12, 22, 18, 30, "sand1")
+    elif frame == 2:
+        disc(p, 15, 10, 10, "rust"); disc(p, 15, 9, 7, "yellow")
+        disc(p, 10, 12, 4, "sand1"); disc(p, 20, 12, 4, "sand1")
+        rect(p, 12, 18, 18, 30, "sand0")
+    else:
+        disc(p, 15, 8, 11, "gray2"); disc(p, 15, 7, 8, "gray4")
+        disc(p, 9, 10, 4, "gray3"); disc(p, 21, 10, 4, "gray3")
+        rect(p, 12, 16, 18, 30, "gray2")
+        for x in range(6, 26, 3): px(p, x, 28, "gray1")
+    save(im, "explosion_%d" % frame)
+
+
+# --- earth + shatter frames (48x48) ---
+def earth(crack):
+    im, p = new(48, 48)
+    disc(p, 23, 23, 21, "blue1")
+    disc(p, 23, 23, 19, "blue2")
+    for (cx, cy, r) in [(14, 14, 6), (30, 18, 7), (20, 32, 5), (34, 32, 4)]:
+        disc(p, cx, cy, r, "green1")
+    disc(p, 12, 10, 3, "white"); disc(p, 32, 30, 3, "white")
+    if crack >= 1:
+        for i in range(40):
+            px(p, 4 + i, 23 + (i % 5) - 2, "black")
+            px(p, 23 + (i % 4) - 1, 4 + i, "black")
+    if crack >= 2:
+        for i in range(44):
+            px(p, 2 + i, 44 - i, "yellow")
+            px(p, 2 + i, 3 + i, "rust")
+        disc(p, 23, 23, 6, "yellow")
+    save(im, "earth_%d" % crack)
+
+
+# --- desert viewer ground tile (64x24) ---
+def desert():
+    im, p = new(64, 24, "sand1")
+    rect(p, 0, 0, 63, 2, "sand0")
+    for x in range(0, 64, 7):
+        px(p, x, 8 + (x % 3), "sand0"); px(p, x + 3, 16 + (x % 4), "sand0")
+    rect(p, 10, 4, 14, 5, "rust"); rect(p, 44, 12, 50, 13, "rust")
+    save(im, "desert")
+
+
+def dunes():
+    im, p = new(64, 14)
+    for x in range(64):
+        h = 6 + int(4 * math.sin(x / 9.0) + 2 * math.sin(x / 4.0))
+        for y in range(14 - h, 14):
+            px(p, x, y, "sand0" if y == 14 - h else "sand1")
+    save(im, "dunes")
+
+
+def sun():
+    im, p = new(16, 16)
+    disc(p, 7, 7, 6, "yellow")
+    disc(p, 7, 7, 4, "cream")
+    save(im, "sun")
+
+
+import math
+for i in range(5):
+    face(i)
+for k in ["tent", "hut", "cottage", "mansion", "metropolis", "crater", "dome"]:
+    city(k)
+missile(0, "carnage", 12, "steel", "red")
+missile(1, "gravedigger", 14, "gray5", "rust")
+missile(2, "deathbringer", 16, "steel_d", "red")
+missile(3, "pacifier", 18, "gray6", "purple")
+warhead(0, "w10", 4)
+warhead(1, "w20", 5)
+warhead(2, "w50", 6)
+warhead(3, "w100", 7)
+bomber("np1", False)
+bomber("gr2", True)
+defense("laser")
+defense("peacekeeper")
+for f in range(4):
+    explosion(f)
+for c in range(3):
+    earth(c)
+desert()
+dunes()
+sun()
+print("done")

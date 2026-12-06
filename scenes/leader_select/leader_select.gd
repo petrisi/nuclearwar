@@ -1,5 +1,6 @@
 extends Control
-## Grey-box leader select: click leaders to fill up to 5 slots, toggle HUMAN/AI per slot.
+## Leader select in original console style: metallic bezel, embossed logo,
+## 10 caricature cards with yellow-on-black nameplates, hotseat slot list.
 signal game_requested(leader_ids: Array, human_flags: Array, seed_v: int)
 
 const MAX_SLOTS := 5
@@ -14,73 +15,43 @@ var start_btn: Button
 
 func _ready() -> void:
 	defs = NWDefs.load_all()
-	var margin := MarginContainer.new()
-	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	margin.add_theme_constant_override("margin_left", 12)
-	margin.add_theme_constant_override("margin_right", 12)
-	margin.add_theme_constant_override("margin_top", 8)
-	margin.add_theme_constant_override("margin_bottom", 8)
-	add_child(margin)
-	var vbox := VBoxContainer.new()
-	vbox.add_theme_constant_override("separation", 6)
-	margin.add_child(vbox)
-
-	var title := Label.new()
-	title.text = "NUCLEAR WAR"
+	NWUi.panel(self, Vector2.ZERO, Vector2(640, 400), NWUi.GRAY3, NWUi.GRAY5)
+	var title := NWUi.label(self, Vector2(170, 6), Vector2(300, 36), "NUCLEAR WAR", NWUi.GRAY6, 26)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_color_override("font_color", Color(0.2, 0.9, 0.3))
-	title.add_theme_font_size_override("font_size", 26)
-	vbox.add_child(title)
-	var sub := Label.new()
-	sub.text = "Click 2-5 leaders to fill the world. Toggle HUMAN / AI per slot (hotseat)."
+	title.add_theme_color_override("font_outline_color", NWUi.BLACK)
+	title.add_theme_constant_override("outline_size", 4)
+	var sub := NWUi.label(self, Vector2(60, 48), Vector2(520, 14),
+		"Click 2-5 leaders to fill the world. Toggle HUMAN / AI per slot (hotseat).", NWUi.CREAM, 9)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	sub.add_theme_font_size_override("font_size", 10)
-	vbox.add_child(sub)
 
-	var grid := GridContainer.new()
-	grid.columns = 5
-	grid.add_theme_constant_override("h_separation", 4)
-	grid.add_theme_constant_override("v_separation", 4)
-	vbox.add_child(grid)
+	var i := 0
 	for l in defs.leaders:
-		var b := Button.new()
+		var x := 10 + (i % 5) * 126
+		var y := 70 + (i / 5) * 98
+		NWUi.panel(self, Vector2(x, y), Vector2(120, 92), NWUi.GRAY4, NWUi.GRAY5)
+		NWUi.portrait(self, Vector2(x + 20, y + 4), Vector2(80, 64), l["id"])
+		var b := NWUi.button(self, Vector2(x + 2, y + 70), Vector2(116, 18), l["screen_name"], 8)
 		b.toggle_mode = true
-		b.text = "%s\n(%s)" % [l["screen_name"], l["personality"]]
-		b.add_theme_font_size_override("font_size", 10)
-		b.custom_minimum_size = Vector2(118, 44)
+		b.add_theme_color_override("font_color", NWUi.YELLOW)
+		b.add_theme_stylebox_override("normal", NWUi.style(NWUi.BLACK, NWUi.BLACK, 0))
+		b.add_theme_stylebox_override("pressed", NWUi.style(NWUi.GREEN0, NWUi.GREEN2, 1))
+		b.add_theme_stylebox_override("hover", NWUi.style(Color(0.15, 0.15, 0.15), NWUi.GRAY5, 1))
+		b.tooltip_text = "%s — %s AI" % [l["parody_of"], l["personality"]]
 		b.pressed.connect(_on_leader.bind(l["id"]))
-		grid.add_child(b)
 		leader_btns[l["id"]] = b
+		i += 1
 
-	var slots_label := Label.new()
-	slots_label.text = "SLOTS"
-	slots_label.add_theme_font_size_override("font_size", 10)
-	vbox.add_child(slots_label)
-	for i in MAX_SLOTS:
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 8)
-		var num := Label.new()
-		num.text = "%d." % (i + 1)
-		num.custom_minimum_size = Vector2(18, 0)
-		row.add_child(num)
-		var name_l := Label.new()
-		name_l.text = "— empty —"
-		name_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(name_l)
-		var hbtn := Button.new()
-		hbtn.text = "AI"
-		hbtn.custom_minimum_size = Vector2(70, 0)
-		hbtn.add_theme_font_size_override("font_size", 10)
-		hbtn.pressed.connect(_on_human_toggle.bind(i))
-		row.add_child(hbtn)
-		vbox.add_child(row)
+	NWUi.panel(self, Vector2(10, 268), Vector2(620, 88), NWUi.BLACK, NWUi.GRAY5)
+	for s in MAX_SLOTS:
+		var y := 272 + s * 17
+		var num := NWUi.label(self, Vector2(16, y), Vector2(18, 14), "%d." % (s + 1), NWUi.GRAY5, 10)
+		var name_l := NWUi.label(self, Vector2(40, y), Vector2(420, 14), "— empty —", NWUi.YELLOW, 10)
+		var hbtn := NWUi.button(self, Vector2(480, y - 1), Vector2(70, 15), "AI", 8)
+		hbtn.pressed.connect(_on_human_toggle.bind(s))
 		slot_rows.append({"name": name_l, "human": hbtn})
-
-	start_btn = Button.new()
-	start_btn.text = "START THE WORLD"
+	start_btn = NWUi.button(self, Vector2(240, 362), Vector2(160, 28), "START THE WORLD", 12)
 	start_btn.disabled = true
 	start_btn.pressed.connect(_on_start)
-	vbox.add_child(start_btn)
 	_refresh()
 
 
@@ -103,6 +74,7 @@ func _on_human_toggle(i: int) -> void:
 
 func _on_start() -> void:
 	if slots.size() >= 2:
+		NWAudio.play("confirm")
 		game_requested.emit(slots.duplicate(), human.duplicate(), randi())
 
 

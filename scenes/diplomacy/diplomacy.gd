@@ -1,10 +1,12 @@
 extends Control
-## Grey-box Diplomacy Terminal: leader monitors + happy-face diplomacy, city viewer,
-## stockpile, one-action-per-turn planning, commit via the NUCLEAR WAR button.
+## Diplomacy Terminal in the original Amiga console style: metallic bezels, four
+## corner leader monitors (caricature + happy face + affinity), green weapon panels
+## with stock rows, central desert viewer with city sprites, cream message box,
+## embossed NUCLEAR WAR logo = commit button. Planning logic unchanged from grey-box.
 signal committed(action: Dictionary)
 
-const FACES := [">:(", ":(", ":|", ":)", ":D"]
 const FACE_NAMES := ["HOSTILE", "UNFRIENDLY", "NEUTRAL", "FRIENDLY", "BENEVOLENT"]
+const MON_POS := [Vector2(6, 6), Vector2(508, 6), Vector2(6, 308), Vector2(508, 308)]
 
 var flow: NWFlow
 var me: int = -1
@@ -16,8 +18,10 @@ var pending_warhead: String = ""
 
 var turn_label: Label
 var you_label: Label
+var planned_label: Label
 var viewer_title: Label
 var city_btns: Array = []
+var city_pops: Array = []
 var own_btn: Button
 var monitors: Dictionary = {}
 var stock_rows: Dictionary = {}
@@ -29,6 +33,7 @@ var picker_hint: Label
 var picker_list: ItemList
 var _picker_ids: Array = []
 var _picker_kind: String = ""
+var _tex := {}
 
 
 func setup(p_flow: NWFlow, nation_idx: int) -> void:
@@ -47,167 +52,236 @@ func _name(i: int) -> String:
 	return _s().defs.leader(_s().nations[i]["leader_id"])["screen_name"]
 
 
+func _tex_of(n: String) -> Texture2D:
+	if not _tex.has(n):
+		var path := "res://assets/sprites/%s.png" % n
+		_tex[n] = load(path) if FileAccess.file_exists(path) else null
+	return _tex[n]
+
+
+# --- style helpers --------------------------------------------------------
+
+func _style(bg: Color, border: Color, bw: int = 2) -> StyleBoxFlat:
+	var st := StyleBoxFlat.new()
+	st.bg_color = bg
+	st.border_color = border
+	st.set_border_width_all(bw)
+	st.set_content_margin_all(2)
+	return st
+
+
+func _panel(pos: Vector2, size: Vector2, bg: Color, border: Color) -> Panel:
+	var p := Panel.new()
+	p.position = pos
+	p.size = size
+	p.add_theme_stylebox_override("panel", _style(bg, border))
+	add_child(p)
+	return p
+
+
+func _label(parent: Node, pos: Vector2, size: Vector2, text: String, col: Color, fs: int) -> Label:
+	var l := Label.new()
+	l.position = pos
+	l.size = size
+	l.text = text
+	l.add_theme_color_override("font_color", col)
+	l.add_theme_font_size_override("font_size", fs)
+	parent.add_child(l)
+	return l
+
+
+func _button(parent: Node, pos: Vector2, size: Vector2, text: String, fs: int) -> Button:
+	var b := Button.new()
+	b.position = pos
+	b.size = size
+	b.text = text
+	b.add_theme_font_size_override("font_size", fs)
+	b.add_theme_stylebox_override("normal", _style(Color(0.44, 0.47, 0.44), Color(0.75, 0.72, 0.75), 1))
+	b.add_theme_stylebox_override("hover", _style(Color(0.55, 0.58, 0.55), Color(0.87, 0.87, 0.87), 1))
+	b.add_theme_stylebox_override("pressed", _style(Color(0.3, 0.33, 0.3), Color(0.2, 0.2, 0.2), 1))
+	b.add_theme_stylebox_override("disabled", _style(Color(0.35, 0.37, 0.35), Color(0.45, 0.45, 0.45), 1))
+	b.add_theme_color_override("font_color", Color(0.05, 0.05, 0.05))
+	b.pressed.connect(func(): NWAudio.play("click"))
+	parent.add_child(b)
+	return b
+
+
+const GRAY3 := Color(0.44, 0.47, 0.44)
+const GRAY5 := Color(0.69, 0.66, 0.69)
+const GRAY6 := Color(0.87, 0.87, 0.87)
+const GREEN0 := Color(0.0, 0.4, 0.19)
+const GREEN2 := Color(0.09, 0.8, 0.33)
+const YELLOW := Color(1.0, 0.87, 0.06)
+const CREAM := Color(1.0, 0.94, 0.56)
+const BLACK := Color(0, 0, 0)
+
+
 func _build() -> void:
-	var margin := MarginContainer.new()
-	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	for side in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 6)
-	add_child(margin)
-	var root := VBoxContainer.new()
-	root.add_theme_constant_override("separation", 4)
-	margin.add_child(root)
+	# console background
+	_panel(Vector2.ZERO, Vector2(640, 400), GRAY3, GRAY5)
 
-	# --- top bar ---
-	var top := HBoxContainer.new()
-	top.add_theme_constant_override("separation", 10)
-	turn_label = Label.new()
-	turn_label.add_theme_font_size_override("font_size", 12)
-	top.add_child(turn_label)
-	you_label = Label.new()
-	you_label.add_theme_color_override("font_color", Color(0.2, 0.9, 0.3))
-	you_label.add_theme_font_size_override("font_size", 12)
-	top.add_child(you_label)
-	var spacer := Control.new()
-	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	top.add_child(spacer)
-	commit_btn = Button.new()
-	commit_btn.text = "NUCLEAR WAR ▶"
-	commit_btn.add_theme_color_override("font_color", Color(0.2, 0.9, 0.3))
+	# --- embossed logo = commit (original: click the logo to end your turn) ---
+	commit_btn = _button(self, Vector2(220, 6), Vector2(200, 52), "NUCLEAR\nWAR", 15)
+	commit_btn.add_theme_stylebox_override("normal", _style(Color(0.55, 0.58, 0.55), GRAY6, 3))
+	commit_btn.add_theme_color_override("font_color", Color(0.8, 0.8, 0.8))
+	commit_btn.add_theme_color_override("font_outline_color", BLACK)
+	commit_btn.add_theme_constant_override("outline_size", 3)
+	commit_btn.tooltip_text = "End your turn and resolve (click the logo, like the original)"
 	commit_btn.pressed.connect(_on_commit)
-	top.add_child(commit_btn)
-	root.add_child(top)
 
-	# --- body: monitors | viewer | stockpile ---
-	var body := HBoxContainer.new()
-	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	body.add_theme_constant_override("separation", 8)
-	root.add_child(body)
-
-	var left := VBoxContainer.new()
-	left.custom_minimum_size = Vector2(185, 0)
-	left.add_theme_constant_override("separation", 3)
-	body.add_child(left)
-	var ltitle := Label.new()
-	ltitle.text = "WORLD LEADERS"
-	ltitle.add_theme_font_size_override("font_size", 10)
-	left.add_child(ltitle)
+	# --- four corner monitors ---
+	var slot := 0
 	for j in _s().nations.size():
 		if j == me:
 			continue
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 3)
-		var nb := Button.new()
-		nb.flat = true
-		nb.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		nb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		nb.add_theme_font_size_override("font_size", 10)
-		nb.pressed.connect(_on_view.bind(j))
-		row.add_child(nb)
-		var fb := Button.new()
-		fb.custom_minimum_size = Vector2(38, 0)
-		fb.add_theme_font_size_override("font_size", 10)
+		var pos: Vector2 = MON_POS[slot]
+		slot += 1
+		_panel(pos, Vector2(126, 86), Color(0.35, 0.38, 0.35), GRAY5)
+		var lid: String = _s().nations[j]["leader_id"]
+		var port := TextureRect.new()
+		port.position = pos + Vector2(4, 4)
+		port.size = Vector2(80, 64)
+		port.texture = _tex_of("leader_" + lid)
+		port.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		port.stretch_mode = TextureRect.STRETCH_SCALE
+		add_child(port)
+		if port.texture == null:
+			port.visible = false
+			_panel(pos + Vector2(4, 4), Vector2(80, 64), Color(0.56, 0.66, 0.94), GRAY5)
+			_label(self, pos + Vector2(4, 26), Vector2(80, 20), lid.to_upper(), BLACK, 9)
+		var fb := TextureButton.new()
+		fb.position = pos + Vector2(88, 4)
+		fb.size = Vector2(28, 28)
+		fb.texture_normal = _tex_of("face_2")
+		fb.ignore_texture_size = true
+		fb.stretch_mode = TextureButton.STRETCH_SCALE
 		fb.tooltip_text = "Your displayed attitude (click to cycle)"
 		fb.pressed.connect(_on_face.bind(j))
-		row.add_child(fb)
-		var al := Label.new()
-		al.custom_minimum_size = Vector2(24, 0)
-		al.add_theme_font_size_override("font_size", 10)
+		add_child(fb)
+		var al := _label(self, pos + Vector2(86, 34), Vector2(36, 18), "50", YELLOW, 12)
+		al.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		al.tooltip_text = "Their true feeling toward you (0-99)"
-		row.add_child(al)
-		left.add_child(row)
-		monitors[j] = {"name": nb, "face": fb, "aff": al}
+		var nb := _button(self, pos + Vector2(2, 70), Vector2(122, 14), _name(j), 8)
+		nb.add_theme_stylebox_override("normal", _style(BLACK, BLACK, 0))
+		nb.add_theme_color_override("font_color", YELLOW)
+		nb.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		nb.tooltip_text = "View this leader's country"
+		nb.pressed.connect(_on_view.bind(j))
+		monitors[j] = {"name": nb, "face": fb, "aff": al, "port": port}
 
-	var center := VBoxContainer.new()
-	center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	center.add_theme_constant_override("separation", 3)
-	body.add_child(center)
-	viewer_title = Label.new()
-	viewer_title.add_theme_font_size_override("font_size", 11)
-	center.add_child(viewer_title)
-	for c in 5:
-		var cb := Button.new()
-		cb.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		cb.add_theme_font_size_override("font_size", 11)
-		cb.custom_minimum_size = Vector2(0, 30)
-		cb.pressed.connect(_on_city.bind(c))
-		center.add_child(cb)
-		city_btns.append(cb)
-	own_btn = Button.new()
-	own_btn.text = "◄ VIEW MY COUNTRY"
-	own_btn.add_theme_font_size_override("font_size", 9)
-	own_btn.pressed.connect(_on_view.bind(-1))
-	center.add_child(own_btn)
-	var cspacer := Control.new()
-	cspacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	center.add_child(cspacer)
+	# --- left column: missiles + warheads ---
+	_weapon_panel(Vector2(6, 100), Vector2(126, 40), "MISSILE",
+		[_tex_of("missile_carnage"), _tex_of("missile_gravedigger"), _tex_of("missile_deathbringer"), _tex_of("missile_pacifier")])
+	var y := 142
+	for it in _s().defs.missiles:
+		_stock_row(Vector2(6, y), it)
+		y += 14
+	_weapon_panel(Vector2(6, 200), Vector2(126, 40), "WARHEAD",
+		[_tex_of("warhead_w10"), _tex_of("warhead_w20"), _tex_of("warhead_w50"), _tex_of("warhead_w100")])
+	y = 242
+	for it in _s().defs.warheads:
+		_stock_row(Vector2(6, y), it)
+		y += 14
 
-	var right := VBoxContainer.new()
-	right.custom_minimum_size = Vector2(178, 0)
-	right.add_theme_constant_override("separation", 1)
-	body.add_child(right)
-	var rtitle := Label.new()
-	rtitle.text = "STOCKPILE"
-	rtitle.add_theme_font_size_override("font_size", 10)
-	right.add_child(rtitle)
-	for group in [_s().defs.missiles, _s().defs.bombers, _s().defs.warheads, _s().defs.defenses]:
-		for it in group:
-			var row2 := HBoxContainer.new()
-			row2.add_theme_constant_override("separation", 4)
-			var light := Label.new()
-			light.text = "●"
-			light.add_theme_font_size_override("font_size", 9)
-			row2.add_child(light)
-			var nl := Label.new()
-			nl.text = it["name"]
-			nl.add_theme_font_size_override("font_size", 9)
-			nl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			row2.add_child(nl)
-			var cl := Label.new()
-			cl.add_theme_font_size_override("font_size", 9)
-			row2.add_child(cl)
-			right.add_child(row2)
-			stock_rows[it["id"]] = {"light": light, "count": cl}
-	readied_label = Label.new()
-	readied_label.add_theme_font_size_override("font_size", 9)
+	# --- right column: bombers + defenses + pad ---
+	_weapon_panel(Vector2(508, 100), Vector2(126, 40), "BOMBERS",
+		[_tex_of("bomber_np1"), _tex_of("bomber_gr2")])
+	_stock_row(Vector2(508, 142), _s().defs.item("np1"))
+	_stock_row(Vector2(508, 156), _s().defs.item("gr2"))
+	_weapon_panel(Vector2(508, 172), Vector2(126, 44), "DEFENSE",
+		[_tex_of("defense_laser"), _tex_of("defense_peacekeeper")])
+	_stock_row(Vector2(508, 218), _s().defs.item("laser_net"))
+	_stock_row(Vector2(508, 232), _s().defs.item("peacekeeper"))
+	_panel(Vector2(508, 250), Vector2(126, 48), Color(0.2, 0.2, 0.2), GRAY5)
+	readied_label = _label(self, Vector2(512, 254), Vector2(118, 40), "PAD: empty", CREAM, 9)
 	readied_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	readied_label.custom_minimum_size = Vector2(0, 30)
-	right.add_child(readied_label)
 
-	# --- bottom: actions, picker, status ---
-	var actions := HBoxContainer.new()
-	actions.add_theme_constant_override("separation", 4)
-	root.add_child(actions)
+	# --- central viewer: sky, desert, cities ---
+	_panel(Vector2(140, 64), Vector2(360, 188), Color(0.2, 0.2, 0.2), GRAY5)
+	var sky := ColorRect.new()
+	sky.position = Vector2(142, 80)
+	sky.size = Vector2(356, 132)
+	sky.color = Color(0.75, 0.87, 1.0)
+	add_child(sky)
+	var sun := TextureRect.new()
+	sun.position = Vector2(452, 86)
+	sun.size = Vector2(32, 32)
+	sun.texture = _tex_of("sun")
+	add_child(sun)
+	var dunes := TextureRect.new()
+	dunes.position = Vector2(142, 200)
+	dunes.size = Vector2(356, 12)
+	dunes.texture = _tex_of("dunes")
+	dunes.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	dunes.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	dunes.stretch_mode = TextureRect.STRETCH_TILE
+	add_child(dunes)
+	var ground := TextureRect.new()
+	ground.position = Vector2(142, 212)
+	ground.size = Vector2(356, 38)
+	ground.texture = _tex_of("desert")
+	ground.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	ground.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	ground.stretch_mode = TextureRect.STRETCH_TILE
+	add_child(ground)
+	viewer_title = _label(self, Vector2(144, 66), Vector2(250, 12), "", YELLOW, 9)
+	own_btn = _button(self, Vector2(400, 65), Vector2(96, 13), "MY COUNTRY", 8)
+	own_btn.pressed.connect(_on_view.bind(-1))
+	for c in 5:
+		var cb := TextureButton.new()
+		cb.position = Vector2(148 + c * 70, 194)
+		cb.size = Vector2(56, 40)
+		cb.ignore_texture_size = true
+		cb.stretch_mode = TextureButton.STRETCH_SCALE
+		cb.pressed.connect(_on_city.bind(c))
+		add_child(cb)
+		city_btns.append(cb)
+		var pl := _label(self, Vector2(148 + c * 70, 236), Vector2(56, 12), "", BLACK, 9)
+		pl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		city_pops.append(pl)
+
+	# --- cream message box ---
+	var cream := Panel.new()
+	cream.position = Vector2(140, 256)
+	cream.size = Vector2(360, 44)
+	cream.add_theme_stylebox_override("panel", _style(CREAM, Color(0.5, 0.45, 0.3), 2))
+	add_child(cream)
+	status_label = _label(cream, Vector2(4, 3), Vector2(352, 38), "", BLACK, 10)
+	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+
+	# --- action bar ---
+	var x := 140
 	for a in ["BUILD", "PROPAGANDA", "DEFENSE", "READY", "LOAD", "PASS"]:
-		var ab := Button.new()
-		ab.text = a
-		ab.add_theme_font_size_override("font_size", 10)
-		ab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var ab := _button(self, Vector2(x, 304), Vector2(58, 30), a, 8)
 		ab.pressed.connect(_on_action.bind(a.to_lower()))
-		actions.add_child(ab)
+		x += 60
 
-	# Floating picker overlay: does not consume layout space (400px logical height).
+	# --- info plate ---
+	_panel(Vector2(140, 340), Vector2(360, 54), BLACK, GRAY5)
+	turn_label = _label(self, Vector2(146, 344), Vector2(80, 14), "", YELLOW, 10)
+	you_label = _label(self, Vector2(230, 344), Vector2(264, 14), "", Color(0.2, 0.9, 0.3), 10)
+	planned_label = _label(self, Vector2(146, 362), Vector2(348, 28), "", CREAM, 9)
+	planned_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+
+	# --- floating picker over the viewer area ---
 	picker_panel = PanelContainer.new()
 	picker_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	picker_panel.offset_left = 8
-	picker_panel.offset_right = -8
-	picker_panel.offset_top = -210
-	picker_panel.offset_bottom = -66
+	picker_panel.offset_left = 140
+	picker_panel.offset_right = -140
+	picker_panel.offset_top = -280
+	picker_panel.offset_bottom = -148
 	picker_panel.visible = false
-	var pstyle := StyleBoxFlat.new()
-	pstyle.bg_color = Color(0.13, 0.13, 0.17)
-	pstyle.border_color = Color(0.2, 0.9, 0.3)
-	pstyle.set_border_width_all(1)
-	pstyle.set_content_margin_all(6)
-	picker_panel.add_theme_stylebox_override("panel", pstyle)
+	picker_panel.add_theme_stylebox_override("panel", _style(Color(0.13, 0.13, 0.17), GREEN2, 2))
 	add_child(picker_panel)
 	var pbox := VBoxContainer.new()
 	pbox.add_theme_constant_override("separation", 2)
 	picker_panel.add_child(pbox)
 	picker_hint = Label.new()
 	picker_hint.add_theme_font_size_override("font_size", 9)
+	picker_hint.add_theme_color_override("font_color", CREAM)
 	pbox.add_child(picker_hint)
 	picker_list = ItemList.new()
-	picker_list.custom_minimum_size = Vector2(0, 92)
+	picker_list.custom_minimum_size = Vector2(0, 80)
 	picker_list.add_theme_font_size_override("font_size", 10)
 	picker_list.item_selected.connect(_on_pick)
 	pbox.add_child(picker_list)
@@ -217,15 +291,35 @@ func _build() -> void:
 	cancel.pressed.connect(_close_picker)
 	pbox.add_child(cancel)
 
-	status_label = Label.new()
-	status_label.add_theme_font_size_override("font_size", 10)
-	status_label.add_theme_color_override("font_color", Color(1, 0.85, 0.3))
-	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	status_label.custom_minimum_size = Vector2(0, 26)
-	root.add_child(status_label)
+
+func _weapon_panel(pos: Vector2, size: Vector2, title: String, textures: Array) -> void:
+	_panel(pos, size, GREEN0, GREEN2)
+	var x := pos.x + 4
+	for t in textures:
+		var tr := TextureRect.new()
+		tr.position = Vector2(x, pos.y + 3)
+		tr.size = Vector2(t.get_width(), t.get_height())
+		tr.texture = t
+		add_child(tr)
+		x += t.get_width() + 4
+	_label(self, Vector2(pos.x + 2, pos.y + size.y - 12), Vector2(size.x - 4, 10), title, YELLOW, 8)
 
 
-# --- interaction ---------------------------------------------------------
+func _stock_row(pos: Vector2, it: Dictionary) -> void:
+	var row := Panel.new()
+	row.position = pos
+	row.size = Vector2(126, 13)
+	row.add_theme_stylebox_override("panel", _style(Color(0.55, 0.58, 0.55), Color(0.3, 0.33, 0.3), 1))
+	add_child(row)
+	var light := _label(row, Vector2(2, 0), Vector2(10, 12), "●", Color(0.8, 0.2, 0.2), 8)
+	var nl := _label(row, Vector2(12, 0), Vector2(86, 12), it["name"], BLACK, 8)
+	nl.clip_text = true
+	var cl := _label(row, Vector2(98, 0), Vector2(24, 12), "x0", BLACK, 8)
+	cl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	stock_rows[it["id"]] = {"light": light, "count": cl}
+
+
+# --- interaction (unchanged from grey-box) --------------------------------
 
 func _on_view(j: int) -> void:
 	viewing = me if j == -1 or j == viewing else j
@@ -235,6 +329,7 @@ func _on_view(j: int) -> void:
 func _on_face(j: int) -> void:
 	var cur: int = _s().diplomacy.attitude[me][j]
 	_s().diplomacy.set_face(me, j, (cur + 1) % 5)
+	NWAudio.play("beep")
 	refresh()
 
 
@@ -339,12 +434,14 @@ func _on_city(c: int) -> void:
 	else:
 		planned = {"type": "load", "item": pending_warhead, "target_nation": viewing, "target_city": c}
 		_status("Planned: LAUNCH %s → %s city %d" % [_s().defs.item(pending_warhead)["name"], _name(viewing), c + 1])
+	NWAudio.play("confirm")
 	mode = "idle"
 	refresh()
 
 
 func _on_commit() -> void:
 	if not planned.is_empty():
+		NWAudio.play("confirm")
 		committed.emit(planned)
 
 
@@ -363,30 +460,38 @@ func refresh() -> void:
 		var alive: bool = s.nations[j]["alive"]
 		m["name"].text = ("† " if not alive else "") + _name(j)
 		m["name"].disabled = not alive
-		m["face"].text = FACES[int(s.diplomacy.attitude[me][j])]
+		m["face"].texture_normal = _tex_of("face_%d" % int(s.diplomacy.attitude[me][j]))
 		m["face"].disabled = not alive
 		m["face"].tooltip_text = "Your attitude: %s (click to cycle)" % FACE_NAMES[int(s.diplomacy.attitude[me][j])]
 		m["aff"].text = str(int(s.diplomacy.affinity[j][me])) if alive else "—"
+		m["port"].modulate = Color.WHITE if alive else Color(0.4, 0.4, 0.4)
 	var vn: Dictionary = s.nations[viewing]
 	viewer_title.text = ("MY COUNTRY: %s" % _name(viewing)) if viewing == me else ("VIEWING: %s" % _name(viewing))
 	own_btn.visible = viewing != me
 	for c in city_btns.size():
-		var cb: Button = city_btns[c]
+		var cb: TextureButton = city_btns[c]
 		var p := int(vn["cities"][c])
 		var size := s.city_size_name(vn, c)
-		var glyph: String = {"crater": " x ", "tent": " ^ ", "hut": " n ", "cottage": "[=]", "mansion": "[#]", "metropolis": "[##]", "domed": "(O)"}[size]
-		cb.text = "%s  %-11s %3dM" % [glyph, size.to_upper(), p]
+		var sprite: String = {"crater": "city_crater", "tent": "city_tent", "hut": "city_hut",
+			"cottage": "city_cottage", "mansion": "city_mansion", "metropolis": "city_metropolis",
+			"domed": "city_dome"}[size]
+		cb.texture_normal = _tex_of(sprite)
 		cb.disabled = p <= 0
-		cb.modulate = Color(1, 0.6, 0.5) if (mode == "pick_target" and viewing != me and p > 0) else Color.WHITE
+		cb.modulate = Color(1, 0.55, 0.45) if (mode == "pick_target" and viewing != me and p > 0) else Color.WHITE
+		city_pops[c].text = "%dM" % p
 	for id in stock_rows:
 		var count := s.stock_count(s.nations[me], id)
 		stock_rows[id]["count"].text = "x%d" % count
-		stock_rows[id]["light"].add_theme_color_override("font_color", Color(0.2, 0.9, 0.3) if count > 0 else Color(0.8, 0.2, 0.2))
+		stock_rows[id]["light"].add_theme_color_override("font_color", Color(0.1, 0.7, 0.2) if count > 0 else Color(0.8, 0.2, 0.2))
 	var r: Dictionary = s.nations[me]["readied"]
 	if r.is_empty():
 		readied_label.text = "PAD: empty"
 	else:
 		readied_label.text = "PAD: %s (%d/%d Mt)" % [s.defs.item(r["item_id"])["name"], int(r["loaded_mt"]), int(s.defs.item(r["item_id"])["max_payload_mt"])]
 	commit_btn.disabled = planned.is_empty()
+	if planned.is_empty():
+		planned_label.text = ("Targeting: click an enemy city." if mode == "pick_target" else "No action planned yet.")
+	else:
+		planned_label.text = "PLANNED: %s" % JSON.stringify(planned)
 	if planned.is_empty() and mode == "idle":
-		_status("Choose ONE action, set your attitudes, then press NUCLEAR WAR.")
+		_status("Choose ONE action, set your attitudes, then click the NUCLEAR WAR logo.")

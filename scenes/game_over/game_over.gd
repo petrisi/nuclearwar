@@ -1,49 +1,40 @@
 extends Control
-## Grey-box game over: winner (or nobody), score table, back to title.
+## Game over in console style: earth sprite (shattered if nobody wins), winner
+## banner, score table on a black plate, back to title.
 signal restart_requested
 
 
 func setup(flow: NWFlow) -> void:
 	var s := flow.state
-	var margin := MarginContainer.new()
-	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	for side in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 16)
-	add_child(margin)
-	var vbox := VBoxContainer.new()
-	vbox.add_theme_constant_override("separation", 8)
-	margin.add_child(vbox)
+	NWUi.panel(self, Vector2.ZERO, Vector2(640, 400), NWUi.GRAY3, NWUi.GRAY5)
+	var earth := TextureRect.new()
+	earth.position = Vector2(272, 8)
+	earth.size = Vector2(96, 96)
+	earth.texture = NWUi.tex("earth_2" if s.winner == -1 else "earth_0")
+	add_child(earth)
 
-	var big := Label.new()
+	var big := NWUi.label(self, Vector2(60, 108), Vector2(520, 30), "", NWUi.YELLOW, 24)
 	big.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	big.add_theme_font_size_override("font_size", 24)
-	var sub := Label.new()
+	var sub := NWUi.label(self, Vector2(60, 140), Vector2(520, 28), "", NWUi.CREAM, 10)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	sub.add_theme_font_size_override("font_size", 11)
+	sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	if s.winner == -1:
 		big.text = "NOBODY WINS."
 		big.add_theme_color_override("font_color", Color(1, 0.4, 0.3))
 		sub.text = "The Earth shatters and explodes. No high score entries."
+		NWAudio.play("earth_boom")
 	else:
 		var wn: Dictionary = s.nations[s.winner]
 		var wname: String = s.defs.leader(wn["leader_id"])["screen_name"]
 		big.text = "%s WINS!" % wname.to_upper()
-		big.add_theme_color_override("font_color", Color(0.2, 0.9, 0.3))
 		sub.text = "\"I won! I won!\" — the last leader jumps for joy in a radioactive wasteland." if not wn["is_human"] else "You survived the nuclear age. Congratulations?"
-	vbox.add_child(big)
-	vbox.add_child(sub)
+		NWAudio.play("fanfare")
 
-	var grid := GridContainer.new()
-	grid.columns = 4
-	grid.add_theme_constant_override("h_separation", 16)
-	grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	vbox.add_child(grid)
-	for h in ["LEADER", "CITIES", "POPULATION", "SCORE"]:
-		var hl := Label.new()
-		hl.text = h
-		hl.add_theme_font_size_override("font_size", 10)
-		hl.add_theme_color_override("font_color", Color(0.6, 0.6, 0.6))
-		grid.add_child(hl)
+	NWUi.panel(self, Vector2(120, 176), Vector2(400, 150), NWUi.BLACK, NWUi.GRAY5)
+	var cols := [130, 320, 380, 450]
+	var heads := ["LEADER", "CITIES", "POP", "SCORE"]
+	for k in 4:
+		NWUi.label(self, Vector2(cols[k], 182), Vector2(180 if k == 0 else 60, 14), heads[k], NWUi.GRAY5, 9)
 	# ASSUMPTION: score = cities*10 + population (manual: both matter, formula unknown)
 	var rows: Array = []
 	for n in s.nations:
@@ -51,17 +42,16 @@ func setup(flow: NWFlow) -> void:
 		var pop := s.total_pop(n)
 		rows.append({"name": s.defs.leader(n["leader_id"])["screen_name"], "cities": cities, "pop": pop, "score": cities * 10 + pop, "winner": int(n["idx"]) == s.winner})
 	rows.sort_custom(func(a, b): return a["score"] > b["score"])
-	for r in rows:
-		for key in ["name", "cities", "pop", "score"]:
-			var l := Label.new()
-			l.text = str(r[key])
-			l.add_theme_font_size_override("font_size", 11)
-			if r["winner"]:
-				l.add_theme_color_override("font_color", Color(0.2, 0.9, 0.3))
-			grid.add_child(l)
+	for r in rows.size():
+		var row: Dictionary = rows[r]
+		var col: Color = Color(0.2, 0.9, 0.3) if row["winner"] else NWUi.CREAM
+		for k in 4:
+			var key: String = ["name", "cities", "pop", "score"][k]
+			NWUi.label(self, Vector2(cols[k], 200 + r * 18), Vector2(180 if k == 0 else 60, 14), str(row[key]), col, 10)
 
-	var btn := Button.new()
-	btn.text = "BACK TO TITLE"
-	btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	btn.pressed.connect(func(): restart_requested.emit())
-	vbox.add_child(btn)
+	var btn := NWUi.button(self, Vector2(250, 340), Vector2(140, 28), "BACK TO TITLE", 11)
+	btn.pressed.connect(_on_restart)
+
+
+func _on_restart() -> void:
+	restart_requested.emit()

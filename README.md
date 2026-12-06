@@ -34,7 +34,8 @@ godot --headless --path . --quit-after 5   # smoke test, no GPU needed
 godot --headless --path . -s tests/test_core.gd    # core rules (1396 checks)
 godot --headless --path . -s tests/test_flow.gd    # hotseat flow / phases
 godot --headless --path . -s tests/test_ai.gd      # AI personalities / quirks
-godot --headless --path . -s tests/sim_balance.gd  # 300-game AI balance report
+godot --headless --path . -s tests/sim_balance.gd
+godot --headless --path . -s tests/test_assets.gd  # 300-game AI balance report
 # visual smoke (needs xvfb + mesa): saves PNGs of every screen to /tmp/shots
 xvfb-run -a godot --path . --rendering-driver opengl3 -s tests/screenshot.gd
 ```
