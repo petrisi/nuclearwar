@@ -33,6 +33,22 @@ func _run() -> void:
 	d0._on_view(0)
 	await process_frame
 
+	var st = d0.flow.state
+	var orig_cities = st.nations[0]["cities"].duplicate()
+	st.nations[0]["cities"] = [3, 8, 15, 25, 40]
+	d0.refresh()
+	await process_frame
+	_shot("03c_city_tiers")
+	st.nations[0]["cities"] = [0, 60, 5, 5, 5]
+	st.nations[0]["domed"][1] = true
+	d0.refresh()
+	await process_frame
+	_shot("03d_crater_dome")
+	st.nations[0]["cities"] = orig_cities
+	st.nations[0]["domed"][1] = false
+	d0.refresh()
+	await process_frame
+
 	var d = main.current_scene
 	d._on_action("propaganda")
 	d._on_view(1)  # view Castro

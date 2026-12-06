@@ -100,49 +100,126 @@ def face(idx):
 
 # --- city tiers + crater + dome (28x20) ---
 def city(kind):
-    im, p = new(28, 20)
-    rect(p, 0, 18, 27, 19, "sand0")
+    """32x24 @1x: readable silhouette per population tier, grounded on sand."""
+    im, p = new(32, 24)
+    rect(p, 0, 22, 31, 23, "sand1")
+    for x in (2, 7, 12, 17, 22, 27):
+        px(p, x, 23, "sand0")
     if kind == "tent":
-        for i in range(8):
-            rect(p, 13 - i, 10 + i, 13 + i, 10 + i, "khaki")
-        rect(p, 12, 14, 14, 17, "gray1")
+        rect(p, 6, 21, 26, 21, "sand0")
+        for i in range(7):  # small tent, left
+            rect(p, 7 - i, 15 + i, 7 + i, 15 + i, "khaki")
+        rect(p, 6, 19, 8, 21, "gray1")
+        for i in range(8):  # main tent
+            rect(p, 17 - i, 14 + i, 17 + i, 14 + i, "khaki")
+        for i in range(8):  # sunlit left face
+            px(p, 17 - i, 14 + i, "sand1")
+        rect(p, 15, 18, 18, 21, "gray1")
+        px(p, 17, 13, "gray2")
+        rect(p, 18, 12, 20, 13, "rust")  # pennant
+        px(p, 10, 20, "gray2"); px(p, 25, 20, "gray2")  # guy ropes
     elif kind == "hut":
-        rect(p, 8, 11, 19, 17, "sand1")
-        for i in range(6):
-            rect(p, 13 - i, 6 + i, 13 + i, 6 + i, "rust")
-        rect(p, 12, 13, 15, 17, "gray1")
-    elif kind == "cottage":
-        rect(p, 7, 10, 20, 17, "cream")
+        rect(p, 7, 21, 25, 21, "sand0")
+        rect(p, 9, 13, 22, 21, "sand1")
+        for y in (15, 18):
+            rect(p, 9, y, 22, y, "sand0")  # mud brick courses
         for i in range(7):
-            rect(p, 13 - i, 4 + i, 13 + i, 4 + i, "red")
-        rect(p, 12, 13, 15, 17, "gray1")
-        rect(p, 9, 12, 10, 13, "blue1"); rect(p, 17, 12, 18, 13, "blue1")
-        rect(p, 18, 2, 19, 5, "gray2")
+            rect(p, 15 - i, 7 + i, 15 + i, 7 + i, "rust")
+        for i in range(0, 7, 2):
+            px(p, 15 - i + 1, 8 + i, "sand0")  # thatch strokes
+        rect(p, 14, 16, 17, 21, "gray1")
+        px(p, 14, 15, "gray1"); px(p, 17, 15, "gray1")
+        px(p, 11, 16, "gray1")  # window slit
+        disc(p, 26, 20, 2, "rust")  # water pot
+        px(p, 25, 19, "sand1")
+    elif kind == "cottage":
+        rect(p, 6, 21, 25, 21, "sand0")
+        rect(p, 8, 12, 23, 21, "cream")
+        for i in range(8):
+            rect(p, 15 - i, 5 + i, 15 + i, 5 + i, "red")
+        rect(p, 8, 12, 23, 12, "rust")  # eave highlight
+        rect(p, 20, 3, 22, 7, "gray2")  # chimney
+        px(p, 21, 2, "gray5"); px(p, 22, 1, "gray4"); px(p, 23, 0, "gray5")
+        rect(p, 14, 16, 17, 21, "gray1")  # door
+        px(p, 16, 18, "yellow")
+        rect(p, 13, 21, 18, 21, "sand0")  # step
+        for wx in (10, 19):
+            rect(p, wx, 14, wx + 2, 16, "blue1")
+            px(p, wx + 1, 15, "blue3")
+        for fx in (4, 5, 26, 27):  # fence
+            px(p, fx, 19, "white"); px(p, fx, 20, "white")
+        rect(p, 4, 20, 5, 20, "white"); rect(p, 26, 20, 27, 20, "white")
     elif kind == "mansion":
-        rect(p, 5, 8, 22, 17, "white")
-        rect(p, 4, 6, 23, 7, "red")
-        rect(p, 10, 3, 17, 5, "white"); rect(p, 9, 2, 18, 2, "red")
-        for x in (7, 12, 17):
-            rect(p, x, 10, x + 2, 12, "blue1"); rect(p, x, 14, x + 2, 16, "blue1")
-        rect(p, 12, 14, 15, 17, "gray1")
+        rect(p, 4, 21, 27, 21, "sand0")
+        rect(p, 6, 9, 25, 21, "white")
+        rect(p, 5, 8, 26, 8, "red")  # cornice
+        for x in range(6, 26, 2):
+            px(p, x, 7, "white")  # balustrade
+        rect(p, 15, 3, 15, 6, "gray2")
+        rect(p, 16, 3, 18, 4, "rust")  # flag
+        for wx in (8, 14, 20):
+            rect(p, wx, 10, wx + 2, 12, "blue1")
+            px(p, wx + 1, 11, "blue3")
+        for cx in (9, 12, 19, 22):  # portico columns
+            rect(p, cx, 15, cx, 21, "white")
+            px(p, cx + 1, 15, "gray5")
+        rect(p, 8, 14, 23, 14, "gray5")  # entablature
+        rect(p, 14, 17, 17, 21, "gray1")
+        px(p, 16, 19, "yellow")
+        rect(p, 12, 21, 19, 21, "sand0")  # steps
+        rect(p, 7, 16, 8, 18, "blue1"); rect(p, 23, 16, 24, 18, "blue1")
     elif kind == "metropolis":
-        rect(p, 3, 6, 8, 17, "gray4"); rect(p, 10, 2, 16, 17, "steel"); rect(p, 18, 8, 24, 17, "gray5")
-        for y in range(4, 17, 3):
-            for x in (11, 14): px(p, x, y, "yellow")
-        for y in range(8, 17, 3):
-            px(p, 5, y, "yellow"); px(p, 20, y, "yellow"); px(p, 22, y, "yellow")
-        rect(p, 12, 0, 13, 1, "red")
+        rect(p, 2, 21, 29, 21, "sand0")
+        rect(p, 3, 10, 8, 21, "gray4")
+        rect(p, 10, 4, 16, 21, "steel")
+        rect(p, 18, 8, 23, 21, "gray5")
+        rect(p, 25, 13, 29, 21, "gray3")
+        rect(p, 3, 10, 8, 10, "gray6"); rect(p, 10, 4, 16, 4, "gray6")
+        rect(p, 18, 8, 23, 8, "gray6"); rect(p, 25, 13, 29, 13, "gray6")
+        rect(p, 4, 7, 7, 9, "steel_d")  # water tower
+        px(p, 4, 10, "gray2"); px(p, 7, 10, "gray2")
+        rect(p, 13, 1, 13, 3, "gray2")  # antenna
+        px(p, 13, 0, "red")
+        for y in range(6, 21, 3):
+            for x in (11, 13, 15):
+                px(p, x, y, "yellow" if (x + y) % 4 else "gray1")
+        for y in range(12, 21, 3):
+            px(p, 4, y, "yellow"); px(p, 6, y, "gray1" if y == 15 else "yellow")
+        for y in range(10, 21, 3):
+            px(p, 19, y, "yellow"); px(p, 21, y, "gray1" if y == 13 else "yellow")
+        for y in range(15, 21, 3):
+            px(p, 26, y, "yellow"); px(p, 28, y, "yellow")
     elif kind == "crater":
-        disc(p, 13, 12, 6, "gray1")
-        disc(p, 13, 11, 4, "black")
-        px(p, 6, 12, "gray2"); px(p, 21, 13, "gray2"); px(p, 9, 9, "gray2")
+        for y in range(24):
+            for x in range(32):
+                d = (x - 16) ** 2 + ((y - 16) * 2) ** 2
+                if y <= 21 and d <= 100:
+                    px(p, x, y, "gray2")
+                if y <= 20 and d <= 49:
+                    px(p, x, y, "gray1")
+                if y <= 19 and d <= 20:
+                    px(p, x, y, "black")
+        for rx, ry in ((6, 18), (25, 17), (9, 11), (23, 10), (16, 8)):
+            px(p, rx, ry, "gray4")  # rubble
+        px(p, 4, 21, "black"); px(p, 28, 21, "black"); px(p, 3, 20, "black")
+        for sx in (5, 6, 26, 27):  # scorched sand around rim
+            px(p, sx, 20, "sand0"); px(p, sx, 21, "sand0")
+        px(p, 14, 7, "gray4"); px(p, 15, 5, "gray5"); px(p, 14, 3, "gray4")
+        px(p, 16, 1, "gray5")  # smoke wisp
     elif kind == "dome":
-        rect(p, 8, 12, 19, 17, "steel")
-        rect(p, 11, 8, 16, 11, "gray5")
-        for y in range(18):
-            for x in range(28):
-                if 40 <= (x - 13) ** 2 + (y - 17) ** 2 <= 64 and y <= 17:
-                    px(p, x, y, "sky")
+        rect(p, 10, 14, 21, 21, "steel")  # sheltered city
+        rect(p, 13, 10, 17, 21, "gray5")
+        for y in (12, 15, 18):
+            px(p, 14, y, "yellow"); px(p, 16, y, "yellow")
+        px(p, 11, 16, "yellow"); px(p, 20, 16, "yellow")
+        for y in range(22):
+            for x in range(32):
+                d = (x - 16) ** 2 + ((y - 21) * 1) ** 2
+                if y <= 21 and 100 <= d <= 144:
+                    px(p, x, y, "blue2")  # glass shell, contrasts with sky
+                elif y <= 21 and 64 <= d < 100 and x < 14:
+                    px(p, x, y, "white")  # glass highlight
+        rect(p, 4, 21, 27, 21, "gray5")  # base ring
     save(im, "city_" + kind)
 
 

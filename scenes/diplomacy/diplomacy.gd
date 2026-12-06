@@ -233,14 +233,14 @@ func _build() -> void:
 	own_btn.pressed.connect(_on_view.bind(-1))
 	for c in 5:
 		var cb := TextureButton.new()
-		cb.position = Vector2(148 + c * 70, 194)
-		cb.size = Vector2(56, 40)
+		cb.position = Vector2(146 + c * 70, 186)
+		cb.size = Vector2(64, 48)
 		cb.ignore_texture_size = true
 		cb.stretch_mode = TextureButton.STRETCH_SCALE
 		cb.pressed.connect(_on_city.bind(c))
 		add_child(cb)
 		city_btns.append(cb)
-		var pl := _label(self, Vector2(148 + c * 70, 236), Vector2(56, 12), "", BLACK, 9)
+		var pl := _label(self, Vector2(146 + c * 70, 236), Vector2(64, 12), "", BLACK, 9)
 		pl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		city_pops.append(pl)
 
