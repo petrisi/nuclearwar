@@ -1,0 +1,14 @@
+# Godot 4 cache / imports (regenerated per machine)
+.godot/
+
+# Export output
+build/
+export/
+*.exe
+*.pck
+*.zip
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.tmp

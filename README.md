@@ -1,0 +1,33 @@
+# Nuclear War — remake (working title)
+
+Satirical turn-based strategy remake of New World Computing's *Nuclear War*
+(Amiga 1990 / DOS 1989), for **Windows + Linux**, built with **Godot 4.7.2** (GDScript).
+
+- Design brief: [`docs/game-design.md`](docs/game-design.md)
+- Engine rationale & architecture: [`docs/engine-proposal.md`](docs/engine-proposal.md)
+- Original Amiga manual (research source): [`docs/research/lemonamiga-manual.txt`](docs/research/lemonamiga-manual.txt)
+
+## Multiplayer
+
+Hotseat (2–5 humans, AI fills up to 5 nations) is in scope from day one.
+Core logic is engine-independent and deterministic (seeded RNG); the Global Monitor
+scene only plays back the resolver's event list.
+
+## Running
+
+```sh
+godot --path . --editor     # open in editor (Godot 4.7.2 standard build)
+godot --path .              # run the game
+godot --headless --path . --quit-after 5   # smoke test, no GPU needed
+```
+
+## Layout
+
+```
+data/     leaders, weapons, disasters, personality tables (.tres / JSON)
+core/     pure game logic: state, turn resolver, diplomacy, AI, seeded RNG
+scenes/   leader_select / diplomacy / monitor / game_over / main
+assets/   our own pixel art, sounds, fonts
+tests/    headless unit tests + AI balance simulations
+docs/     design brief, engine proposal, research
+```
