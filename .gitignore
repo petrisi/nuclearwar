@@ -11,5 +11,9 @@ export/
 # OS / editor noise
 .DS_Store
 Thumbs.db
-*.tmp__pycache__/
+*.tmp
+__pycache__/
 *.pyc
+
+# Release signing secrets: local only, never commit (back them up elsewhere!)
+tools/keystore/

@@ -78,14 +78,15 @@ adb install -r build/android/nuclearwar.apk
 adb shell monkey -p com.petrisi.nuclearwar -c android.intent.category.LAUNCHER 1
 ```
 
-Release signing: the release keystore and its password are kept OUTSIDE the
-repo (on the adaptation machine: `K:\ql-android-nuclearwar\tools\keystore\`).
-`tools/release_android.ps1` (next to the repo) injects the keystore settings
-into `export_presets.cfg` only for the export and restores the file afterwards,
-so no secret is ever committed:
+Release signing: the release keystore and its password live in
+`tools/keystore/` inside the repo but are **gitignored** (local-only working
+copies; the adaptation machine keeps a backup at
+`K:\ql-android-nuclearwar\tools\keystore\`). `tools/release_android.ps1`
+injects the keystore settings into `export_presets.cfg` only for the export
+and restores the file afterwards, so no secret is ever committed:
 
 ```sh
-pwsh -File ../tools/release_android.ps1   # -> build/android/nuclearwar-release.apk
+pwsh -File tools/release_android.ps1   # -> build/android/nuclearwar-release.apk
 ```
 
 **Back up `release.keystore` + its password**: Android only accepts updates
