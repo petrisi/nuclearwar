@@ -48,8 +48,10 @@ Satirical turn-based nuclear strategy for **Windows, Linux + Android**, built wi
   a built-in `++ autoplay` full-game selftest.
 - **Android (arm64) touch adaptation:** landscape, full-height scaling,
   finger-sized tap targets (whole leader cards / corner monitors), full-screen
-  item picker, visible attitude labels, back-gesture quit confirm. See
-  [`docs/exporting.md`](docs/exporting.md#android).
+  item picker, visible attitude labels, back-gesture quit confirm, console
+  bezels on any aspect ratio. Prebuilt signed APK on the
+  [Releases page](https://github.com/petrisi/nuclearwar/releases) (sideload,
+  arm64-v8a). See [`docs/exporting.md`](docs/exporting.md#android).
 
 ## Running & building
 
