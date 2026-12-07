@@ -1,6 +1,6 @@
 # Nuclear War
 
-Satirical turn-based nuclear strategy for **Windows + Linux**, built with
+Satirical turn-based nuclear strategy for **Windows, Linux + Android**, built with
 **Godot 4.7.2** (GDScript). An unofficial fan homage to the legacy of
 *Nuclear War* — the card game and the 1989/1990 Amiga/DOS computer game.
 
@@ -46,6 +46,10 @@ Satirical turn-based nuclear strategy for **Windows + Linux**, built with
   hotseat flow tests, AI tests, and a 300-game AI-vs-AI balance simulation.
 - **Windows + Linux export presets**; shipped binaries verify themselves with
   a built-in `++ autoplay` full-game selftest.
+- **Android (arm64) touch adaptation:** landscape, full-height scaling,
+  finger-sized tap targets (whole leader cards / corner monitors), full-screen
+  item picker, visible attitude labels, back-gesture quit confirm. See
+  [`docs/exporting.md`](docs/exporting.md#android).
 
 ## Running & building
 
@@ -63,6 +67,8 @@ Export installers/binaries (templates for 4.7.2 must be installed):
 godot --headless --path . --export-release "Linux" build/linux/nuclearwar.x86_64
 godot --headless --path . --export-release "Windows Desktop" build/windows/nuclearwar.exe
 ./build/linux/nuclearwar.x86_64 --headless ++ autoplay   # shipped-build selftest
+godot --headless --path . --export-debug "Android" build/android/nuclearwar.apk
+adb install -r build/android/nuclearwar.apk              # phone via USB/adb
 ```
 
 See [`docs/exporting.md`](docs/exporting.md) for presets, template install and

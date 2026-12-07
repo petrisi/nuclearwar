@@ -32,13 +32,13 @@ func _ready() -> void:
 	content.position = Vector2(12, 62)
 	content.size = Vector2(616, 292)
 	add_child(content)
-	var back := NWUi.button(self, Vector2(16, 362), Vector2(120, 26), "BACK TO MENU", 10)
+	var back := NWUi.button(self, Vector2(16, 360), Vector2(120, 30), "BACK TO MENU", 10)
 	back.pressed.connect(_on_back)
-	prev_btn = NWUi.button(self, Vector2(250, 362), Vector2(80, 26), "◀ PREV", 10)
+	prev_btn = NWUi.button(self, Vector2(250, 360), Vector2(80, 30), "◀ PREV", 10)
 	prev_btn.pressed.connect(_on_prev)
 	dots_l = NWUi.label(self, Vector2(338, 368), Vector2(64, 14), "", NWUi.CREAM, 10)
 	dots_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	next_btn = NWUi.button(self, Vector2(410, 362), Vector2(80, 26), "NEXT ▶", 10)
+	next_btn = NWUi.button(self, Vector2(410, 360), Vector2(80, 30), "NEXT ▶", 10)
 	next_btn.pressed.connect(_on_next)
 	show_page(0)
 
