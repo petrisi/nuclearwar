@@ -18,6 +18,10 @@ const SKY := Color(0.75, 0.87, 1.0)
 static var _texcache := {}
 
 
+static func is_mobile() -> bool:
+	return OS.has_feature("mobile")
+
+
 static func tex(n: String) -> Texture2D:
 	if not _texcache.has(n):
 		var path := "res://assets/sprites/%s.png" % n
@@ -77,10 +81,13 @@ static func portrait(parent: Node, pos: Vector2, size: Vector2, leader_id: Strin
 	tr.texture = tex("leader_" + leader_id)
 	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	tr.stretch_mode = TextureRect.STRETCH_SCALE
+	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(tr)
 	if tr.texture == null:
 		tr.visible = false
-		panel(parent, pos, size, Color(0.56, 0.66, 0.94), GRAY5)
+		var fp := panel(parent, pos, size, Color(0.56, 0.66, 0.94), GRAY5)
+		fp.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var l := label(parent, pos + Vector2(0, size.y / 2 - 8), Vector2(size.x, 16), leader_id.to_upper(), BLACK, 9)
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return tr

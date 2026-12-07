@@ -10,6 +10,7 @@ var defs: NWDefs
 var slots: Array = []
 var human: Array = []
 var leader_btns: Dictionary = {}
+var leader_plates: Dictionary = {}
 var slot_rows: Array = []
 var start_btn: Button
 var tut: Control
@@ -31,17 +32,38 @@ func _ready() -> void:
 	for l in defs.leaders:
 		var x := 10 + (i % 5) * 126
 		var y := 70 + (i / 5) * 98
-		NWUi.panel(self, Vector2(x, y), Vector2(120, 92), NWUi.GRAY4, NWUi.GRAY5)
-		NWUi.portrait(self, Vector2(x + 20, y + 4), Vector2(80, 64), l["id"])
-		var b := NWUi.button(self, Vector2(x + 2, y + 70), Vector2(116, 18), l["screen_name"], 8)
-		b.toggle_mode = true
-		b.add_theme_color_override("font_color", NWUi.YELLOW)
-		b.add_theme_stylebox_override("normal", NWUi.style(NWUi.BLACK, NWUi.BLACK, 0))
-		b.add_theme_stylebox_override("pressed", NWUi.style(NWUi.GREEN0, NWUi.GREEN2, 1))
-		b.add_theme_stylebox_override("hover", NWUi.style(Color(0.15, 0.15, 0.15), NWUi.GRAY5, 1))
-		b.tooltip_text = "%s — %s AI" % [l["parody_of"], l["personality"]]
-		b.pressed.connect(_on_leader.bind(l["id"]))
-		leader_btns[l["id"]] = b
+		# Whole card is one big toggle button (touch-friendly); portrait and
+		# nameplate are non-interactive children.
+		var card := Button.new()
+		card.position = Vector2(x, y)
+		card.size = Vector2(120, 92)
+		card.toggle_mode = true
+		card.tooltip_text = "%s — %s AI" % [l["parody_of"], l["personality"]]
+		card.add_theme_stylebox_override("normal", NWUi.style(NWUi.GRAY4, NWUi.GRAY5, 2))
+		card.add_theme_stylebox_override("hover", NWUi.style(Color(0.6, 0.63, 0.6), NWUi.GRAY6, 2))
+		card.add_theme_stylebox_override("pressed", NWUi.style(NWUi.GRAY4, NWUi.GREEN2, 3))
+		card.pressed.connect(_on_leader.bind(l["id"]))
+		card.pressed.connect(func(): NWAudio.play("click"))
+		add_child(card)
+		NWUi.portrait(card, Vector2(20, 4), Vector2(80, 64), l["id"])
+		var plate := Panel.new()
+		plate.position = Vector2(2, 70)
+		plate.size = Vector2(116, 18)
+		plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		plate.add_theme_stylebox_override("panel", NWUi.style(NWUi.BLACK, NWUi.BLACK, 0))
+		card.add_child(plate)
+		var nl := Label.new()
+		nl.position = Vector2(2, 70)
+		nl.size = Vector2(116, 18)
+		nl.text = l["screen_name"]
+		nl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		nl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		nl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		nl.add_theme_font_size_override("font_size", 8)
+		nl.add_theme_color_override("font_color", NWUi.YELLOW)
+		card.add_child(nl)
+		leader_btns[l["id"]] = card
+		leader_plates[l["id"]] = plate
 		i += 1
 
 	NWUi.panel(self, Vector2(10, 268), Vector2(620, 88), NWUi.BLACK, NWUi.GRAY5)
@@ -93,7 +115,10 @@ func _on_start() -> void:
 
 func _refresh() -> void:
 	for id in leader_btns:
-		leader_btns[id].set_pressed_no_signal(id in slots)
+		var sel: bool = id in slots
+		leader_btns[id].set_pressed_no_signal(sel)
+		leader_plates[id].add_theme_stylebox_override("panel",
+			NWUi.style(NWUi.GREEN0 if sel else NWUi.BLACK, NWUi.GREEN2 if sel else NWUi.BLACK, 1 if sel else 0))
 	for i in MAX_SLOTS:
 		var row: Dictionary = slot_rows[i]
 		if i < slots.size():

@@ -18,6 +18,7 @@ var shot_wait := 0
 
 
 func _ready() -> void:
+	get_tree().quit_on_go_back = false  # Android back: we show a quit-confirm instead
 	var bg := ColorRect.new()
 	bg.color = Color(0.09, 0.09, 0.11)
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -55,6 +56,27 @@ func _process(_dt: float) -> void:
 				else:
 					img.save_png("%s/phase_%02d.png" % [shot_dir, shot_idx])
 					shot_idx += 1
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		_confirm_quit()
+
+
+func _confirm_quit() -> void:
+	if has_node("QuitDialog"):
+		return
+	var d := ConfirmationDialog.new()
+	d.name = "QuitDialog"
+	d.title = "Quit Nuclear War?"
+	d.dialog_text = "Quit to Android? The current game will be lost."
+	d.ok_button_text = "QUIT"
+	d.cancel_button_text = "KEEP PLAYING"
+	d.min_size = Vector2i(380, 110)
+	d.add_theme_font_size_override("font_size", 13)
+	d.confirmed.connect(func(): get_tree().quit())
+	add_child(d)
+	d.popup_centered()
 
 
 func _swap(node: Control) -> void:

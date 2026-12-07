@@ -31,7 +31,8 @@ var quotes_cache: Dictionary = {}
 var commit_btn: Button
 var picker_panel: PanelContainer
 var picker_hint: Label
-var picker_list: ItemList
+var picker_scroll: ScrollContainer
+var picker_box: VBoxContainer
 var _picker_ids: Array = []
 var _picker_kind: String = ""
 var _tex := {}
@@ -133,45 +134,62 @@ func _build() -> void:
 	commit_btn.tooltip_text = "End your turn and resolve (click the logo, like the original)"
 	commit_btn.pressed.connect(_on_commit)
 
-	# --- four corner monitors ---
+	# --- four corner monitors: tap anywhere to view that country; the face
+	# button cycles your displayed attitude (name shown on the bottom strip) ---
 	var slot := 0
 	for j in _s().nations.size():
 		if j == me:
 			continue
 		var pos: Vector2 = MON_POS[slot]
 		slot += 1
-		_panel(pos, Vector2(126, 86), Color(0.35, 0.38, 0.35), GRAY5)
+		var mb := Button.new()
+		mb.position = pos
+		mb.size = Vector2(126, 86)
+		mb.tooltip_text = "View this leader's country"
+		mb.add_theme_stylebox_override("normal", _style(Color(0.35, 0.38, 0.35), GRAY5, 2))
+		mb.add_theme_stylebox_override("hover", _style(Color(0.42, 0.45, 0.42), GRAY6, 2))
+		mb.add_theme_stylebox_override("pressed", _style(Color(0.3, 0.33, 0.3), GRAY5, 2))
+		mb.add_theme_stylebox_override("disabled", _style(Color(0.3, 0.32, 0.3), Color(0.45, 0.45, 0.45), 2))
+		mb.pressed.connect(_on_view.bind(j))
+		mb.pressed.connect(func(): NWAudio.play("click"))
+		add_child(mb)
 		var lid: String = _s().nations[j]["leader_id"]
 		var port := TextureRect.new()
-		port.position = pos + Vector2(4, 4)
+		port.position = Vector2(4, 4)
 		port.size = Vector2(80, 64)
 		port.texture = _tex_of("leader_" + lid)
 		port.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		port.stretch_mode = TextureRect.STRETCH_SCALE
-		add_child(port)
+		port.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		mb.add_child(port)
 		if port.texture == null:
 			port.visible = false
-			_panel(pos + Vector2(4, 4), Vector2(80, 64), Color(0.56, 0.66, 0.94), GRAY5)
-			_label(self, pos + Vector2(4, 26), Vector2(80, 20), lid.to_upper(), BLACK, 9)
+			var fp := Panel.new()
+			fp.position = Vector2(4, 4)
+			fp.size = Vector2(80, 64)
+			fp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			fp.add_theme_stylebox_override("panel", _style(Color(0.56, 0.66, 0.94), GRAY5, 2))
+			mb.add_child(fp)
+			var fl := _label(mb, Vector2(4, 26), Vector2(80, 20), lid.to_upper(), BLACK, 9)
+			fl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var fb := TextureButton.new()
-		fb.position = pos + Vector2(88, 4)
-		fb.size = Vector2(28, 28)
+		fb.position = Vector2(86, 2)
+		fb.size = Vector2(38, 38)
 		fb.texture_normal = _tex_of("face_2")
 		fb.ignore_texture_size = true
 		fb.stretch_mode = TextureButton.STRETCH_SCALE
-		fb.tooltip_text = "Your displayed attitude (click to cycle)"
+		fb.tooltip_text = "Your displayed attitude (tap to cycle)"
 		fb.pressed.connect(_on_face.bind(j))
-		add_child(fb)
-		var al := _label(self, pos + Vector2(86, 34), Vector2(36, 18), "50", YELLOW, 12)
+		mb.add_child(fb)
+		var al := _label(mb, Vector2(86, 42), Vector2(38, 18), "50", YELLOW, 12)
 		al.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		al.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		al.tooltip_text = "Their true feeling toward you (0-99)"
-		var nb := _button(self, pos + Vector2(2, 70), Vector2(122, 14), _name(j), 8)
-		nb.add_theme_stylebox_override("normal", _style(BLACK, BLACK, 0))
-		nb.add_theme_color_override("font_color", YELLOW)
-		nb.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		nb.tooltip_text = "View this leader's country"
-		nb.pressed.connect(_on_view.bind(j))
-		monitors[j] = {"name": nb, "face": fb, "aff": al, "port": port}
+		var att := _label(mb, Vector2(2, 70), Vector2(122, 14), "", YELLOW, 8)
+		att.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		att.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		att.add_theme_stylebox_override("normal", _style(BLACK, BLACK, 0))
+		monitors[j] = {"panel": mb, "face": fb, "aff": al, "port": port, "att": att}
 
 	# --- left column: missiles + warheads ---
 	_weapon_panel(Vector2(6, 100), Vector2(126, 40), "MISSILE",
@@ -229,7 +247,7 @@ func _build() -> void:
 	ground.stretch_mode = TextureRect.STRETCH_TILE
 	add_child(ground)
 	viewer_title = _label(self, Vector2(144, 66), Vector2(250, 12), "", YELLOW, 9)
-	own_btn = _button(self, Vector2(400, 65), Vector2(96, 13), "MY COUNTRY", 8)
+	own_btn = _button(self, Vector2(400, 64), Vector2(96, 16), "MY COUNTRY", 8)
 	own_btn.pressed.connect(_on_view.bind(-1))
 	for c in 5:
 		var cb := TextureButton.new()
@@ -284,16 +302,25 @@ func _build() -> void:
 	picker_hint.add_theme_font_size_override("font_size", 9)
 	picker_hint.add_theme_color_override("font_color", CREAM)
 	pbox.add_child(picker_hint)
-	picker_list = ItemList.new()
-	picker_list.custom_minimum_size = Vector2(0, 80)
-	picker_list.add_theme_font_size_override("font_size", 10)
-	picker_list.item_selected.connect(_on_pick)
-	pbox.add_child(picker_list)
+	picker_scroll = ScrollContainer.new()
+	picker_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	picker_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	pbox.add_child(picker_scroll)
+	picker_box = VBoxContainer.new()
+	picker_box.add_theme_constant_override("separation", 2)
+	picker_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	picker_scroll.add_child(picker_box)
 	var cancel := Button.new()
 	cancel.text = "cancel"
 	cancel.add_theme_font_size_override("font_size", 9)
 	cancel.pressed.connect(_close_picker)
 	pbox.add_child(cancel)
+	if NWUi.is_mobile():
+		# full-screen modal picker: every item visible, no scroll gestures needed
+		picker_panel.offset_top = -390
+		picker_panel.offset_bottom = -10
+		picker_hint.add_theme_font_size_override("font_size", 11)
+		cancel.add_theme_font_size_override("font_size", 11)
 
 
 func _weapon_panel(pos: Vector2, size: Vector2, title: String, textures: Array) -> void:
@@ -402,9 +429,12 @@ func _open_picker(hint: String, ids: Array, kind: String) -> void:
 	_picker_ids = ids
 	_picker_kind = kind
 	picker_hint.text = hint
-	picker_list.clear()
-	for id in ids:
-		var it := _s().defs.item(id)
+	for c in picker_box.get_children():
+		c.queue_free()
+	var fs := 12 if NWUi.is_mobile() else 10
+	var rh := 24 if NWUi.is_mobile() else 18
+	for i in ids.size():
+		var it := _s().defs.item(ids[i])
 		var label: String = it["name"]
 		if it.has("nickname"):
 			label += " \"%s\"" % it["nickname"]
@@ -412,7 +442,18 @@ func _open_picker(hint: String, ids: Array, kind: String) -> void:
 			label += "  (%d Mt)" % int(it["yield_mt"])
 		elif it.has("max_payload_mt"):
 			label += "  (≤%d Mt)" % int(it["max_payload_mt"])
-		picker_list.add_item(label)
+		var b := Button.new()
+		b.text = label
+		b.custom_minimum_size = Vector2(0, rh)
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.add_theme_font_size_override("font_size", fs)
+		b.add_theme_color_override("font_color", CREAM)
+		b.add_theme_stylebox_override("normal", _style(Color(0.2, 0.22, 0.2), GREEN2, 1))
+		b.add_theme_stylebox_override("hover", _style(Color(0.3, 0.33, 0.3), GREEN2, 1))
+		b.add_theme_stylebox_override("pressed", _style(GREEN0, GREEN2, 1))
+		b.pressed.connect(_on_pick.bind(i))
+		picker_box.add_child(b)
+	picker_scroll.scroll_vertical = 0
 	picker_panel.visible = true
 
 
@@ -473,11 +514,11 @@ func refresh() -> void:
 	for j in monitors:
 		var m: Dictionary = monitors[j]
 		var alive: bool = s.nations[j]["alive"]
-		m["name"].text = ("† " if not alive else "") + _name(j)
-		m["name"].disabled = not alive
+		m["panel"].disabled = not alive
 		m["face"].texture_normal = _tex_of("face_%d" % int(s.diplomacy.attitude[me][j]))
 		m["face"].disabled = not alive
-		m["face"].tooltip_text = "Your attitude: %s (click to cycle)" % FACE_NAMES[int(s.diplomacy.attitude[me][j])]
+		m["face"].tooltip_text = "Your attitude: %s (tap to cycle)" % FACE_NAMES[int(s.diplomacy.attitude[me][j])]
+		m["att"].text = ("† " if not alive else "") + FACE_NAMES[int(s.diplomacy.attitude[me][j])]
 		m["aff"].text = str(int(s.diplomacy.affinity[j][me])) if alive else "—"
 		m["port"].modulate = Color.WHITE if alive else Color(0.4, 0.4, 0.4)
 	var vn: Dictionary = s.nations[viewing]

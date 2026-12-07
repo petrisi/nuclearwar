@@ -1,7 +1,8 @@
 # Exporting & shipped-build verification
 
-Presets: `export_presets.cfg` — **Linux** (x86_64, embedded PCK) and
-**Windows Desktop** (x86_64, embedded PCK, exe metadata/icon from project).
+Presets: `export_presets.cfg` — **Linux** (x86_64, embedded PCK), **Windows Desktop**
+(x86_64, embedded PCK, exe metadata/icon from project) and **Android** (arm64-v8a,
+standard non-Gradle APK export).
 Templates: Godot 4.7.2-stable official export templates in
 `~/.local/share/godot/export_templates/4.7.2.stable/`.
 
@@ -38,3 +39,50 @@ game over), which is how we catch export-only rendering bugs.
   leak warnings from the dummy audio server).
 - Non-resource files (`data/*.json`) ARE included by `export_filter=all_resources`
   in 4.7 — verified by grep in the binary; keep them under `res://`.
+
+## Android
+
+Preset "Android": arm64-v8a, package `com.petrisi.nuclearwar`, landscape
+(sensor) locked in `project.godot`, immersive mode, icon from
+`assets/sprites/icon.png`. Mobile-only differences are feature-tagged or
+`NWUi.is_mobile()` guarded, so desktop builds are unchanged:
+
+- `display/window/stretch/scale_mode.mobile="fractional"` — fills the phone
+  screen height (640x400 letterboxed with side bars on 20:9 screens) instead of
+  desktop's integer scaling.
+- `rendering/textures/vram_compression/import_etc2_astc=true` — required for
+  Android export; 2D textures stay lossless (default import mode), pixel art
+  is untouched.
+- Touch: Godot's `emulate_mouse_from_touch` covers all click interaction.
+  Leader cards and corner monitors are whole-panel buttons; the item picker is
+  a full-screen button list on mobile (no scroll gestures needed); attitude
+  names are visible labels (tooltips don't exist on touch).
+- Android back gesture shows a quit-confirm dialog
+  (`SceneTree.quit_on_go_back = false` + `NOTIFICATION_WM_GO_BACK_REQUEST`).
+
+Debug export needs only the export templates + a debug keystore (auto-generated
+by the editor) + adb; no NDK / Gradle / cmdline-tools required:
+
+```sh
+godot --headless --path . --export-debug "Android" build/android/nuclearwar.apk
+adb install -r build/android/nuclearwar.apk
+adb shell monkey -p com.petrisi.nuclearwar -c android.intent.category.LAUNCHER 1
+```
+
+Release signing: the release keystore and its password are kept OUTSIDE the
+repo (on the adaptation machine: `K:\ql-android-nuclearwar\tools\keystore\`).
+`tools/release_android.ps1` (next to the repo) injects the keystore settings
+into `export_presets.cfg` only for the export and restores the file afterwards,
+so no secret is ever committed:
+
+```sh
+pwsh -File ../tools/release_android.ps1   # -> build/android/nuclearwar-release.apk
+```
+
+**Back up `release.keystore` + its password**: Android only accepts updates
+signed with the same key. Losing them means uninstall/reinstall, never update.
+
+On-device verification done for the adaptation: full hotseat game flow via adb
+taps (leader select, BUILD/READY/LOAD/PROPAGANDA pickers, city targeting,
+attitude cycling, monitor playback, tutorial, pass screen, back-gesture
+dialog), screenshots per screen.
