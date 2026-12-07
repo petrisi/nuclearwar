@@ -48,8 +48,17 @@ Preset "Android": arm64-v8a, package `com.petrisi.nuclearwar`, landscape
 `NWUi.is_mobile()` guarded, so desktop builds are unchanged:
 
 - `display/window/stretch/scale_mode.mobile="fractional"` — fills the phone
-  screen height (640x400 letterboxed with side bars on 20:9 screens) instead of
-  desktop's integer scaling.
+  screen height instead of desktop's integer scaling.
+- `display/window/stretch/aspect.mobile="expand"` + `scenes/bezel.gd` — the
+  viewport grows to the device aspect and the 640x400 console stays centered;
+  `main.gd` centers a fixed-size holder and the bezel paints every leftover
+  margin as console furniture: tiled gunmetal plate
+  (`assets/sprites/bezel_metal.png`, regenerate with
+  `tools/pixelate_bezel.py <source.png>`), hazard-stripe trim, embossed screen
+  opening, vent grilles, screws, data plates, trefoil/barcode plates and a
+  blinking status LED. Decorations appear only when the margin is wide/tall
+  enough (side consoles on 20:9/16:9, nameplate caps on 4:3); with zero margins
+  (desktop integer scaling) the bezel draws nothing.
 - `rendering/textures/vram_compression/import_etc2_astc=true` — required for
   Android export; 2D textures stay lossless (default import mode), pixel art
   is untouched.

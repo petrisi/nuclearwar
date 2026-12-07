@@ -6,9 +6,12 @@ const LeaderSelect := preload("res://scenes/leader_select/leader_select.tscn")
 const Diplomacy := preload("res://scenes/diplomacy/diplomacy.tscn")
 const Monitor := preload("res://scenes/monitor/monitor.tscn")
 const GameOver := preload("res://scenes/game_over/game_over.tscn")
+const Bezel := preload("res://scenes/bezel.gd")
+const GAME := Vector2(640, 400)
 
 var flow := NWFlow.new()
 var holder: Control
+var bezel: Control
 var current_scene: Control
 var autoplay := false
 var shot_dir := ""
@@ -19,13 +22,14 @@ var shot_wait := 0
 
 func _ready() -> void:
 	get_tree().quit_on_go_back = false  # Android back: we show a quit-confirm instead
-	var bg := ColorRect.new()
-	bg.color = Color(0.09, 0.09, 0.11)
-	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(bg)
+	bezel = Bezel.new()
+	bezel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(bezel)
 	holder = Control.new()
-	holder.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	holder.clip_contents = true
 	add_child(holder)
+	resized.connect(_layout)
+	_layout()
 	for a in OS.get_cmdline_user_args():
 		if a == "autoplay":
 			autoplay = true
@@ -56,6 +60,15 @@ func _process(_dt: float) -> void:
 				else:
 					img.save_png("%s/phase_%02d.png" % [shot_dir, shot_idx])
 					shot_idx += 1
+
+
+func _layout() -> void:
+	# Center the fixed 640x400 console; the bezel paints whatever margin the
+	# device aspect ratio leaves around it (mobile "expand" stretch).
+	holder.size = GAME
+	holder.position = ((size - GAME) / 2.0).floor()
+	bezel.game_rect = Rect2(holder.position, GAME)
+	bezel.queue_redraw()
 
 
 func _notification(what: int) -> void:
